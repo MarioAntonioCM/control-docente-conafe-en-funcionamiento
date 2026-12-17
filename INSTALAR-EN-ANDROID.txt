@@ -1,0 +1,9 @@
+INSTALACIÓN EN ANDROID
+1. Publica el contenido completo de esta carpeta en un alojamiento HTTPS.
+2. Abre la dirección publicada con Google Chrome en Android.
+3. En el menú ⋮ selecciona Instalar aplicación o Agregar a pantalla principal.
+4. Abre Control Docente desde el icono.
+5. Tras la primera carga, la aplicación puede trabajar sin conexión.
+
+RESPALDOS
+Entra en Respaldo y recuperación y exporta un JSON periódicamente. Guarda ese archivo fuera de los datos de la aplicación. La desinstalación o el borrado de datos del sitio puede eliminar la base local.
