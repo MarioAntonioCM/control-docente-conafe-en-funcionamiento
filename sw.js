@@ -1,5 +1,5 @@
-const CACHE='control-educativo-comunitario-v1-9';
-const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/logo-educacion.png','./assets/logo-conafe.png','./assets/ilustracion-mujer.png','./assets/pie-mujer-indigena.png','./assets/caratula-control-educativo.png'];
+const CACHE='control-educativo-comunitario-v2-0';
+const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/caratula-control-educativo.png','./assets/logo-educacion.png','./assets/logo-conafe.png','./assets/logo-encabezado.png','./assets/ilustracion-mujer.png','./assets/pie-mujer-indigena.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
