@@ -1,5 +1,5 @@
-const CACHE='control-docente-v1-6';
-const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='control-educativo-comunitario-v1-9';
+const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/logo-educacion.png','./assets/logo-conafe.png','./assets/ilustracion-mujer.png','./assets/pie-mujer-indigena.png','./assets/caratula-control-educativo.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
@@ -10,7 +10,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith('control-docente-')&&key!==CACHE).map(key=>caches.delete(key)));
+    await Promise.all(keys.filter(key=>(key.startsWith('control-docente-')||key.startsWith('control-educativo-comunitario-'))&&key!==CACHE).map(key=>caches.delete(key)));
     await self.clients.claim();
   })());
 });
