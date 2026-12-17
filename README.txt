@@ -1,4 +1,4 @@
-CONTROL DOCENTE CONAFE — v1.5
+CONTROL DOCENTE CONAFE — v1.6
 
 Aplicación web progresiva (PWA) para gestión educativa local.
 
