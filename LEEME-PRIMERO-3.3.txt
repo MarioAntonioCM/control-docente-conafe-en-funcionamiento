@@ -1,0 +1,12 @@
+ACTUALIZACIÓN 3.3 — LEER ANTES DE PUBLICAR
+
+Esta actualización incorpora descarga automática de los 14 PDF y sus 14 miniaturas para poder consultarlos sin internet.
+
+Publica el contenido descomprimido en el mismo sitio Netlify y conserva todas las carpetas. No subas el ZIP como un archivo único.
+
+Después de publicar, abre la aplicación con Wi-Fi/datos y déjala abierta hasta que el indicador superior muestre:
+"Aplicación y documentos disponibles sin conexión."
+
+La biblioteca pesa aproximadamente 84 MB. La primera descarga puede tardar. No apagues el teléfono ni cierres la aplicación durante la preparación.
+
+No borres datos de Chrome, no desinstales la PWA y no cambies la base local. Esta versión mantiene IndexedDB: controlDocenteConafe (versión 1).

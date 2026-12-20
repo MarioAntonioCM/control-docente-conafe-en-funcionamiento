@@ -1,18 +1,34 @@
-CONTROL EDUCATIVO COMUNITARIO — VERSIÓN 3.2
+CONTROL EDUCATIVO COMUNITARIO — VERSIÓN 3.3
+Proyecto independiente · Desarrollado por Mario Antonio Cruz Marroquin
 
-NUEVO: MATERIAL DE APOYO Y DOCUMENTOS
-- Se agregó una biblioteca local con 14 archivos PDF recibidos en esta conversación y en el conjunto de materiales del proyecto.
-- Cada archivo conserva su nombre original. Las miniaturas se generaron a partir de la primera página de cada PDF.
-- Los documentos están clasificados por nivel/destinatario y categoría.
-- Los PDF originales se conservan sin modificaciones.
-- La biblioteca permite buscar, filtrar y abrir cada PDF.
-- Los formatos de evaluación de Preescolar, Primaria y Secundaria cuentan con un formulario complementario editable para primer, segundo y tercer trimestre.
-- Los nombres se sugieren solamente desde el padrón del servicio seleccionado. Si no hay escuela seleccionada del nivel correspondiente, no se autocompletan alumnos de otros planteles.
-- Las evaluaciones se guardan en IndexedDB local junto con los demás registros de la aplicación.
-- El catálogo y las miniaturas se precargan para consulta sin conexión. Los PDF se guardan en caché después de abrirlos por primera vez con conexión; por el tamaño total no se precargan todos durante la instalación.
+CAMBIO PRINCIPAL: DISPONIBILIDAD SIN CONEXIÓN
+Esta versión actualiza el service worker para descargar y guardar en Cache Storage:
+- La aplicación, su manifiesto, iconos e imágenes de interfaz.
+- El catálogo de documentos.
+- Las 14 miniaturas de los PDF.
+- Los 14 documentos PDF completos (aprox. 83.7 MB en total).
 
-IMPORTANTE
-- La actualización conserva el nombre y la estructura de la base IndexedDB existente (controlDocenteConafe / records); no borra deliberadamente registros previos.
-- Los formatos editables de evaluación son formularios complementarios y no una reproducción pixel-perfect del PDF oficial. El PDF original permanece disponible para cotejo e impresión.
-- Los cuadernos APEC y Contraloría Social se incluyen como PDF de consulta. La conversión individual de sus anexos y formatos a formularios nativos requiere una siguiente etapa de revisión de cada anexo.
-- Antes de actualizar, conserva un respaldo desde Respaldo y recuperación.
+IMPORTANTE PARA LA PRIMERA INSTALACIÓN / ACTUALIZACIÓN
+1. Publica el contenido completo de este paquete en la raíz del mismo sitio de Netlify.
+2. Abre el sitio en Chrome con una conexión estable y suficiente espacio libre.
+3. Mantén abierta la aplicación mientras aparece el indicador "Guardando materiales sin conexión".
+4. Espera hasta que el indicador diga "Aplicación y documentos disponibles sin conexión".
+5. Después de confirmar ese mensaje, prueba abrir la aplicación con el modo avión.
+
+La descarga completa requiere conexión a internet la primera vez y aproximadamente 84 MB de espacio para los materiales, además de la caché del navegador. Si un archivo no se puede descargar o el dispositivo no tiene espacio suficiente, la nueva versión del service worker no se activa como lista; el indicador mostrará el error. No cierres la app ni apagues la conexión antes de que termine.
+
+DOCUMENTOS
+La carpeta documents contiene 14 PDF con sus nombres originales, catalog.json y la carpeta thumbs con miniaturas. Los PDF se conservan sin modificaciones. Los formularios de evaluación integrados siguen siendo formularios complementarios; no sustituyen la estructura oficial de los PDF originales.
+
+DATOS DEL USUARIO
+La base de datos IndexedDB conserva el nombre y versión existentes: controlDocenteConafe, object store records, versión 1. No se cambia ni se elimina durante esta actualización. Los registros siguen almacenados localmente en el dispositivo. No desinstales la PWA ni borres los datos del sitio. Haz respaldos periódicos desde Respaldo y recuperación.
+
+PUBLICACIÓN
+- index.html debe quedar en la raíz.
+- sw.js debe quedar en la raíz.
+- manifest.webmanifest e iconos deben conservar sus rutas.
+- La carpeta documents y la carpeta assets deben conservarse completas.
+- No subas solamente este ZIP; descomprímelo y publica su contenido respetando las carpetas.
+
+ALCANCE Y LIMITACIONES
+Esta entrega sigue siendo una PWA, no un APK nativo. El modo sin conexión cubre la interfaz y los materiales estáticos incluidos en el paquete. Funciones que dependan de servicios externos, enlaces externos o contenido nuevo no descargado seguirán necesitando conexión. La disponibilidad final también depende de que Chrome/Android permita almacenar la caché y de que la descarga inicial termine correctamente.
