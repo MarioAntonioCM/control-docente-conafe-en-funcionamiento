@@ -1,9 +1,11 @@
-const CACHE='control-educativo-comunitario-v2-0';
-const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/caratula-control-educativo.png','./assets/logo-educacion.png','./assets/logo-conafe.png','./assets/logo-encabezado.png','./assets/ilustracion-mujer.png','./assets/pie-mujer-indigena.png'];
+const CACHE='control-educativo-comunitario-v3-2';
+const APP_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/caratula-control-educativo.png','./assets/logo-educacion.png','./assets/logo-conafe.png','./assets/logo-encabezado.png','./assets/ilustracion-mujer.png','./assets/pie-mujer-indigena.png','./assets/lista-asistencia-original.png','./documents/catalog.json'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(APP_FILES);
+    const thumbs = await fetch('./documents/catalog.json').then(r=>r.json()).then(items=>items.map(x=>x.thumb).filter(Boolean));
+    await cache.addAll(thumbs.map(x=>'./'+x));
     await self.skipWaiting();
   })());
 });

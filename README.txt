@@ -1,33 +1,21 @@
-CONTROL EDUCATIVO COMUNITARIO — v1.8
+CONTROL EDUCATIVO COMUNITARIO — v3.0
+Sistema Integral para Educadores Comunitarios.
+Proyecto independiente. Desarrollado por Mario Antonio Cruz Marroquin.
+Contacto: antonio2808@live.com.mx
 
-Aplicación web progresiva (PWA) para gestión educativa local.
+La aplicación conserva los registros en IndexedDB del dispositivo. Exporta respaldos periódicamente; no existe sincronización automática entre dispositivos en esta versión.
 
-Créditos visibles en la información inferior de la aplicación: “Desarrollado por Mario Antonio Cruz Marroquin”.
+Mejoras de esta versión:
+- Lista mensual de asistencia basada directamente en la página original del formato 2026-2027, conservando logotipos, ilustraciones, encabezados, tabla, firmas, sello, simbología y franja inferior.
+- Captura editable sobre el formato original: datos del plantel, educador, alumnos, grados y marcas de asistencia.
+- Incorporación automática del padrón de alumnos del mismo plantel en la lista mensual, conservando las marcas por alumno y fecha.
+- Navegación Atrás con historial de pantallas.
+- Recuperación de borradores de formularios y conservación de la última pantalla visitada.
+- Apartado de ejemplos orientativos con datos ficticios en los módulos.
+- Se conservan las funciones y módulos de la versión anterior.
 
-Esta versión incorpora:
-- Lista mensual de asistencia con selección por mes, encabezados y logotipos institucionales, 24 espacios de alumnos, símbolos de incidencias y áreas de firmas y sello.
-- Datos del padrón y de la escuela precargados en la lista; edición manual y guardado local.
-- Impresión / exportación a PDF desde la lista mensual.
-- Planeaciones con calendario mensual.
-- Cada planeación organiza las actividades en recuadros con Tiempo, Actividad, Desarrollo y Material.
-- Se eliminó el campo de Campos formativos de la planeación.
-- Fotografía de planeación manuscrita desde cámara o galería, guardada junto al día correspondiente.
-- Registro de observación por servicio educativo y alumno, con datos de grado, grupo y edad recuperados del padrón.
-- Registro de tutoría con calendario y varios alumnos por fecha, cada uno con un espacio amplio de escritura.
-- Los datos y fotografías se incluyen en los respaldos exportados.
+El formato original de asistencia tiene 16 renglones y 20 espacios de días hábiles (cuatro bloques de lunes a viernes). La impresión está preparada para hoja carta vertical. Revisa la alineación en tu impresora antes de usarla como documento definitivo.
 
-Los registros se guardan en IndexedDB local del dispositivo. No hay cuentas ni nube. Exporta respaldos periódicos; desinstalar o borrar datos del navegador puede eliminar la información local.
+Grados: Preescolar 1° a 3°; Primaria 1° a 6°; Secundaria 1° a 3°.
 
-Para instalar en Android, publica todos los archivos en un alojamiento HTTPS y abre la dirección en Chrome. Después usa el menú de Chrome y selecciona Instalar aplicación / Agregar a pantalla principal. La PWA requiere conexión para la primera carga y luego conserva archivos para uso sin conexión.
-
-Esta versión continúa siendo una PWA, no un APK nativo. No desinstales una instalación anterior para actualizar: publica los archivos nuevos en la misma dirección y conserva los datos del sitio.
-
-Identidad visual v1.8: paleta guinda y dorado; carátula animada de bienvenida con opción de omitir tocando dos veces; crédito permanente “Desarrollado por Mario Antonio Cruz Marroquin”; contacto antonio2808@live.com.mx; leyenda “Proyecto independiente”.
-
-
-IDENTIDAD VISUAL v1.9
-- Caratula guinda con emblema educativo, nombre y subtitulo del proyecto.
-- Animacion de entrada; se puede omitir tocando dos veces la pantalla.
-- Credito permanente: Desarrollado por Mario Antonio Cruz Marroquin.
-- Contacto: antonio2808@live.com.mx.
-- Proyecto independiente.
+Para publicar: coloca index.html, manifest.webmanifest y sw.js en la raíz del sitio; coloca assets/ e icons/ al mismo nivel que esos archivos. No subas una carpeta envolvente adicional.

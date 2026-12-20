@@ -1,13 +1,21 @@
-INSTALACIÓN EN ANDROID
-1. Publica el contenido completo de esta carpeta en un alojamiento HTTPS.
-2. Abre la dirección publicada con Google Chrome en Android.
-3. En el menú ⋮ selecciona Instalar aplicación o Agregar a pantalla principal.
-4. Abre Control Educativo Comunitario desde el icono.
-5. Tras la primera carga, la aplicación puede trabajar sin conexión.
+CONTROL EDUCATIVO COMUNITARIO v3.0
 
-RESPALDOS
-Entra en Respaldo y recuperación y exporta un JSON periódicamente. Guarda ese archivo fuera de los datos de la aplicación. La desinstalación o el borrado de datos del sitio puede eliminar la base local.
+Estructura requerida en la raíz del sitio:
+/index.html
+/manifest.webmanifest
+/sw.js
+/assets/caratula-control-educativo.png
+/assets/logo-educacion.png
+/assets/logo-conafe.png
+/assets/logo-encabezado.png
+/assets/ilustracion-mujer.png
+/assets/pie-mujer-indigena.png
+/assets/lista-asistencia-original.png
+/icons/icon-192.png
+/icons/icon-512.png
 
-Identidad visual v1.8: paleta guinda y dorado; carátula animada de bienvenida con opción de omitir tocando dos veces; crédito permanente “Desarrollado por Mario Antonio Cruz Marroquin”; contacto antonio2808@live.com.mx; leyenda “Proyecto independiente”.
+Publica el contenido por HTTPS y abre el sitio con Chrome. Usa el menú de Chrome > Instalar aplicación.
 
-La caratula aparece al iniciar y se puede omitir con dos toques en la pantalla.
+Para actualizar desde una versión anterior, sustituye los archivos del sitio con los de esta versión y conserva el mismo origen/URL. El nuevo service worker usa una caché nueva para cargar el formato de asistencia actualizado.
+
+No borres los datos del sitio ni desinstales una instalación previa sin exportar antes un respaldo. Los datos se conservan localmente en el dispositivo; no se sincronizan automáticamente con otro teléfono.
