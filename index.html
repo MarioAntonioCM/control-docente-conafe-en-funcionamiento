@@ -39,7 +39,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, setPersistence, browserLocalPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAKZY68irL3Ls5puApFCC9CbtZ0xGYSXkc",
   authDomain: "red-educativa-comunitaria.firebaseapp.com",
@@ -72,6 +72,22 @@ window.CECFirebaseReady = (async () => {
       async getMembers(regionId) {
         const snap = await getDocs(collection(db, "microregions", regionId, "members"));
         return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      },
+      async listRequests(regionId) {
+        const base = collection(db, "microregions", regionId, "requests");
+        const [mine, all] = await Promise.all([
+          getDocs(query(base, where("recipientUid", "==", user.uid))),
+          getDocs(query(base, where("recipientUid", "==", "all")))
+        ]);
+        const rows = new Map();
+        [...mine.docs, ...all.docs].forEach(d => rows.set(d.id, { id: d.id, ...d.data() }));
+        return [...rows.values()].sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+      },
+      async submitRequestResponse(regionId, requestId, payload) {
+        await setDoc(doc(db, "microregions", regionId, "requests", requestId, "responses", user.uid), {
+          ...payload, ecUid: user.uid, ecName: localStorage.getItem("cec-educator-name") || "Educador Comunitario",
+          createdAt: serverTimestamp()
+        });
       },
       async joinRegion(code, name) {
         const inviteSnap = await getDoc(doc(db, "microregionInvitations", code));
@@ -130,10 +146,13 @@ async function microregionsPage(){
  const selected=regions.find(r=>r.id===state.microregionId);
  let detail="";
  if(selected){
-  let members=[];try{members=await cloud.getMembers(selected.id)}catch(e){}
+  let members=[],requests=[];try{members=await cloud.getMembers(selected.id)}catch(e){}try{requests=await cloud.listRequests(selected.id)}catch(e){}
+  const microNav=document.querySelector('.nav[data-page="microregiones"]');if(microNav){let dot=microNav.querySelector(".pending-dot");if(requests.length){if(!dot){dot=document.createElement("span");dot.className="pending-dot";dot.textContent="●";dot.style.cssText="color:#d71920;margin-left:auto;font-size:13px";microNav.appendChild(dot);}}else dot?.remove();}
   const isOwner=selected.myRole==="responsable";
   const inviteUrl=location.origin+location.pathname+"?microinvite="+encodeURIComponent(selected.inviteCode||"");
   detail='<div class="card stack"><div class="between"><div><h3>'+esc(selected.name)+'</h3><div class="muted">'+esc(selected.community||"")+(selected.zone?" · "+esc(selected.zone):"")+'</div></div><span class="pill">'+(isOwner?"Responsable":"Integrante")+'</span></div><p>'+esc(selected.description||"Sin descripción adicional.")+'</p>'+(isOwner?'<div class="notice">Código de invitación: <strong>'+esc(selected.inviteCode||"No disponible")+'</strong><br>Comparte este enlace para que otros educadores se incorporen:</div><input id="mrInviteUrl" readonly value="'+esc(inviteUrl)+'"><div class="row"><button type="button" data-mr-share="'+esc(inviteUrl)+'">Compartir invitación</button><button type="button" class="secondary" data-mr-copy="'+esc(inviteUrl)+'">Copiar enlace</button></div>':'<div class="notice">La invitación es administrada por la persona responsable de esta microregión.</div>')+'<div class="row"><button type="button" class="secondary" data-mr-back>Volver a mis microregiones</button></div></div><div class="card"><h3>Integrantes ('+members.length+')</h3><div class="list">'+(members.map(m=>'<div class="item"><div><strong>'+esc(m.name||"Educador Comunitario")+'</strong><small>'+esc(m.role==="responsable"?"Responsable":"Integrante")+'</small></div></div>').join("")||'<div class="empty">Todavía no hay integrantes.</div>')+'</div></div>';
+  const requestPanel='<div class="card"><h3>Solicitudes de tu ECA ('+requests.length+')</h3><p class="muted">Revisa los requerimientos. Ningún dato se comparte hasta que autorices una respuesta.</p><div class="list">'+(requests.map(r=>'<article class="item stack"><div><strong>'+esc(r.title||"Solicitud")+'</strong><small>'+esc(r.category||"General")+' · '+esc(r.targetType==="alumno"?"Alumno":"Plantel")+' · '+esc(r.targetReference||"")+'</small></div><p>'+esc(r.description||"")+'</p><p><strong>Información solicitada:</strong><br>'+esc(r.requestedItems||"Consultar instrucciones")+'</p><small>Fecha límite: '+esc(r.dueDate||"Sin fecha")+'</small><form class="stack" data-ec-response="'+esc(r.id)+'"><div class="field"><label>Respuesta que autorizas compartir</label><textarea name="responseText" required maxlength="4000" placeholder="Revisa tus registros y escribe únicamente la información solicitada."></textarea></div><label><input type="checkbox" name="approved" required> Revisé la información y autorizo compartirla con mi ECA.</label><button type="submit">Enviar respuesta autorizada</button></form></article>').join("")||'<div class="empty">No hay solicitudes pendientes.</div>')+'</div></div>';
+  detail+=requestPanel;
  }else{
   detail='<div class="card stack"><h3>Unirme a una microregión</h3><p class="muted">La microregión la crea y administra tu ECA. Para incorporarte, abre el enlace que te compartió o escribe el código de invitación.</p><p class="muted">Escribe el código que te compartió el responsable o abre el enlace recibido por WhatsApp.</p><form id="mrJoinForm" class="stack"><div class="field"><label>Tu nombre como Educador Comunitario</label><input name="memberName" required maxlength="100" value="'+esc(name)+'" placeholder="Nombre completo"></div><div class="field"><label>Código de invitación</label><input name="code" required maxlength="10" value="'+esc(inviteFromLink.toUpperCase())+'" placeholder="Ej. ABC234XY89" autocapitalize="characters"></div><button type="submit">Aceptar invitación e incorporarme</button></form></div><div class="card" style="margin-top:15px"><h3>Mis microregiones</h3><div class="list">'+(regions.map(r=>'<div class="item"><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.community||"")+' · '+(r.myRole==="responsable"?"Responsable":"Integrante")+'</small></div><button type="button" class="small" data-mr-open="'+esc(r.id)+'">Abrir</button></div>').join("")||'<div class="empty">Todavía no perteneces a ninguna microregión.</div>')+'</div></div>';
  }
@@ -147,6 +166,12 @@ function bindMicroregions(){
   catch(err){say("No se pudo aceptar la invitación: "+err.message);}
  });
  document.querySelectorAll('[data-mr-open]').forEach(b=>b.onclick=()=>{state.microregionId=b.dataset.mrOpen;render()});
+ document.querySelectorAll('[data-ec-response]').forEach(form=>form.addEventListener('submit',async e=>{
+  e.preventDefault();const fd=new FormData(form);if(fd.get('approved')!=='on')return;
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
+  try{await window.CECFirebase.submitRequestResponse(state.microregionId,form.dataset.ecResponse,{responseText:String(fd.get('responseText')||''),approved:true});form.innerHTML='<div class="notice">Respuesta enviada y autorización registrada.</div>';say("Respuesta enviada a tu ECA.");}
+  catch(err){btn.disabled=false;say("No se pudo enviar: "+err.message);}
+ }));
  $('[data-mr-back]')?.addEventListener('click',()=>{state.microregionId=null;render()});
  document.querySelectorAll('[data-mr-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.mrCopy);say("Enlace copiado. Ya puedes pegarlo en WhatsApp.");}catch(e){const i=$('#mrInviteUrl');i?.select();say("Selecciona y copia el enlace para compartirlo.");}});
  document.querySelectorAll('[data-mr-share]').forEach(b=>b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Invitación a microregión",text:"Te invito a incorporarte a nuestra microregión de Educadores Comunitarios.",url:b.dataset.mrShare});else{await navigator.clipboard.writeText(b.dataset.mrShare);say("Enlace copiado. Ya puedes pegarlo en WhatsApp.");}}catch(e){if(e.name!=="AbortError")say("No se pudo abrir la opción de compartir. Copia el enlace manualmente.");}});
