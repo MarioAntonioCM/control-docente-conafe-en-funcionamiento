@@ -1,19 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function isEca() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function isEc() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
     function isMember(regionId) {
       return signedIn()
         && exists(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid));
     }
+    function isRegionOwner(regionId) {
+      return isEca()
+        && get(/databases/$(database)/documents/microregions/$(regionId)).data.ownerUid == request.auth.uid;
+    }
 
-    // Datos privados de ECA: se conservan sus reglas existentes.
+    // Espacios privados de cada cuenta ECA.
     match /users/{userId} {
-      allow read, create, update, delete: if signedIn()
-        && request.auth.uid == userId;
-
+      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
       match /{collectionName}/{recordId} {
         allow read, create, update, delete: if signedIn()
           && request.auth.uid == userId
@@ -24,46 +32,63 @@ service cloud.firestore {
       }
     }
 
-    // EC solo puede consultar microregiones a las que ya pertenece.
-    // La creación y administración corresponde a ECA mediante su flujo autorizado.
+    // Una microregión solo puede ser creada y administrada por una cuenta ECA
+    // autenticada con Google. La app EC usa autenticación anónima.
     match /microregions/{regionId} {
-      allow get: if isMember(regionId);
-      allow list, create, update, delete: if false;
+      allow create: if isEca()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'active';
+      allow get: if (isEca() && resource.data.ownerUid == request.auth.uid) || isMember(regionId);
+      allow list: if false;
+      allow update, delete: if isRegionOwner(regionId);
 
       match /members/{memberUid} {
-        allow get: if (signedIn() && request.auth.uid == memberUid) || isMember(regionId);
-        allow list: if isMember(regionId);
-
-        // Un EC solo puede incorporarse con una invitación activa emitida por ECA.
-        allow create: if signedIn()
+        allow get: if (signedIn() && request.auth.uid == memberUid)
+          || isMember(regionId) || isRegionOwner(regionId);
+        allow list: if isMember(regionId) || isRegionOwner(regionId);
+        allow create: if isEc()
           && request.auth.uid == memberUid
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.role == 'miembro'
           && exists(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode))
           && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.regionId == regionId
           && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.active == true;
-
         allow update: if signedIn()
           && request.auth.uid == memberUid
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.role == resource.data.role
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+        allow delete: if isRegionOwner(regionId);
+      }
 
-        allow delete: if false;
+      match /requests/{requestId} {
+        allow create: if isRegionOwner(regionId)
+          && request.resource.data.regionId == regionId
+          && request.resource.data.createdBy == request.auth.uid;
+        allow get, list: if isRegionOwner(regionId) || isMember(regionId);
+        allow update: if isRegionOwner(regionId)
+          || (isMember(regionId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['ecStatus', 'ecResponse', 'respondedAt']));
+        allow delete: if isRegionOwner(regionId);
       }
     }
 
-    // El EC puede leer un código recibido para validar su invitación.
-    // No puede emitir, modificar ni revocar invitaciones.
+    // Invitaciones legibles por usuarios autenticados; solo ECA puede emitirlas.
     match /microregionInvitations/{code} {
       allow get: if signedIn();
-      allow list, create, update, delete: if false;
+      allow list: if false;
+      allow create: if isEca()
+        && request.resource.data.ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/microregions/$(request.resource.data.regionId))
+        && get(/databases/$(database)/documents/microregions/$(request.resource.data.regionId)).data.ownerUid == request.auth.uid;
+      allow update, delete: if isEca() && resource.data.ownerUid == request.auth.uid;
     }
 
-    // Cada EC consulta únicamente su propia relación de pertenencia.
+    // Cada EC consulta únicamente sus propias relaciones de pertenencia.
     match /userMicroregions/{userId}/regions/{regionId} {
       allow get, list: if signedIn() && request.auth.uid == userId;
-      allow create: if signedIn()
+      allow create: if isEc()
         && request.auth.uid == userId
         && isMember(regionId)
         && request.resource.data.regionId == regionId
