@@ -10,29 +10,10 @@ const SHELL_FILES = [
   './assets/lista-asistencia-original.png', './documents/catalog.json'
 ];
 
-function localUrl(path) {
-  return new URL(path.split('/').map((part, i) => i ? encodeURIComponent(part) : part).join('/'), self.registration.scope).href;
-}
 async function notifyAll(message) {
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   clients.forEach(client => client.postMessage(message));
 }
-async function retryAdd(cache, url, attempts = 3) {
-  let lastError;
-  for (let n = 0; n < attempts; n++) {
-    try {
-      const response = await fetch(url, { cache: 'reload' });
-      if (!response.ok) throw new Error(`HTTP ${response.status} al descargar ${decodeURIComponent(new URL(url).pathname.split('/').pop())}`);
-      await cache.put(url, response);
-      return;
-    } catch (error) {
-      lastError = error;
-      if (n < attempts - 1) await new Promise(resolve => setTimeout(resolve, 1200 * (n + 1)));
-    }
-  }
-  throw lastError;
-}
-
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     // Solo se prepara la estructura básica de la aplicación.
