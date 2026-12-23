@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMember(regionId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid));
+    }
+    function isResponsible(regionId) {
+      return isMember(regionId)
+        && get(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid)).data.role == 'responsable';
+    }
+
+    // Datos privados de ECA: se conservan las reglas existentes.
+    match /users/{userId} {
+      allow read, create, update, delete: if signedIn()
+        && request.auth.uid == userId;
+
+      match /{collectionName}/{recordId} {
+        allow read, create, update, delete: if signedIn()
+          && request.auth.uid == userId
+          && collectionName in [
+            'regions', 'requests', 'communities', 'visits', 'documents',
+            'collegiates', 'apec', 'agreements', 'projects', 'training', 'reports'
+          ];
+      }
+    }
+
+    // Microregiones de EC. No se conceden permisos sobre expedientes de alumnos.
+    match /microregions/{regionId} {
+      allow create: if signedIn()
+        && request.resource.data.responsibleUid == request.auth.uid;
+      allow get: if isMember(regionId);
+      allow list: if false;
+      allow update: if isResponsible(regionId)
+        && request.resource.data.responsibleUid == resource.data.responsibleUid;
+      allow delete: if isResponsible(regionId);
+
+      match /members/{memberUid} {
+        allow get, list: if isMember(regionId);
+        allow create: if signedIn()
+          && request.auth.uid == memberUid
+          && (
+            (request.resource.data.role == 'responsable'
+              && get(/databases/$(database)/documents/microregions/$(regionId)).data.responsibleUid == request.auth.uid)
+            ||
+            (request.resource.data.role == 'miembro'
+              && exists(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode))
+              && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.regionId == regionId
+              && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.active == true)
+          );
+        allow update: if signedIn() && request.auth.uid == memberUid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role;
+        allow delete: if isResponsible(regionId);
+      }
+    }
+
+    match /microregionInvitations/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.active == true
+        && isResponsible(request.resource.data.regionId);
+      allow update, delete: if isResponsible(resource.data.regionId);
+    }
+
+    match /userMicroregions/{userId}/regions/{regionId} {
+      allow get, list: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && isMember(regionId)
+        && request.resource.data.regionId == regionId;
+      allow update, delete: if false;
+    }
+
+    // Denegar por defecto cualquier ruta no contemplada.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
