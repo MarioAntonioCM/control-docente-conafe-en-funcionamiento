@@ -257,7 +257,29 @@ async function attendancePage(schools,students){
  const roster=students.filter(x=>belongs(x,school)).sort((a,b)=>String(a.grade||'').localeCompare(String(b.grade||''),'es')||String(a.last1||'').localeCompare(String(b.last1||''),'es')||String(a.first||'').localeCompare(String(b.first||''),'es'));
  if(!rec)rec={id,type:'attendanceMonth',schoolId,year,month,teacher:school.educator||'',rows:[],marks:{},signatures:{}};
  rec.rows=rec.rows||[];rec.marks=rec.marks||{};
- for(const st of roster){let row=rec.rows.find(x=>x.studentId===st.id);const fullName=`${st.last1||''} ${st.last2||''} ${st.first||''}`.trim();if(!row)row=rec.rows.find(x=>!x.studentId&&norm(x.name)===norm(fullName));if(!row)row=rec.rows.find(x=>!x.studentId&&!String(x.name||'').trim());if(row){row.studentId=st.id;if(!row.nameManual)row.name=fullName;if(!row.gradeManual)row.grade=gradeLabel(school.level,st.grade||'')}else rec.rows.push({studentId:st.id,name:fullName,grade:gradeLabel(school.level,st.grade||'')});}
+ // Reconciliar el padrón por ID para que cada alumno conserve sus marcas aunque cambie el orden.
+ const previousRows=rec.rows.slice(),usedRows=new Set(),rowMoves=[];
+ const currentRows=roster.map(st=>{
+  const fullName=`${st.last1||''} ${st.last2||''} ${st.first||''}`.trim();
+  let row=previousRows.find(x=>x.studentId===st.id);
+  if(!row)row=previousRows.find(x=>!x.studentId&&norm(x.name)===norm(fullName));
+  if(!row)row={studentId:st.id,name:fullName,grade:gradeLabel(school.level,st.grade||'')};
+  const oldIndex=previousRows.indexOf(row);
+  if(oldIndex>=0){usedRows.add(row);rowMoves.push({oldIndex,studentId:st.id});}
+  row.studentId=st.id;
+  if(!row.nameManual)row.name=fullName;
+  if(!row.gradeManual)row.grade=gradeLabel(school.level,st.grade||'');
+  return row;
+ });
+ // Conservar filas manuales e históricas después del padrón actual.
+ rec.rows=[...currentRows,...previousRows.filter(row=>!usedRows.has(row))];
+ // Migrar marcas antiguas basadas en rowN a la clave estable del alumno.
+ for(const move of rowMoves){
+  const oldPrefix='row'+move.oldIndex+':';
+  for(const [key,value] of Object.entries(rec.marks)){
+   if(key.startsWith(oldPrefix)){const suffix=key.slice(oldPrefix.length),newKey=move.studentId+':'+suffix;if(rec.marks[newKey]===undefined)rec.marks[newKey]=value;}
+  }
+ }
  await put(rec);
  const weekdays=[];let dt=new Date(year,month,1);while(dt.getMonth()===month){if(dt.getDay()>=1&&dt.getDay()<=5)weekdays.push(new Date(dt));dt.setDate(dt.getDate()+1)}
  const slots=Array.from({length:20},(_,i)=>weekdays[i]||null),pageCount=Math.max(1,Math.ceil(rec.rows.length/16)),pages=Array.from({length:pageCount},(_,i)=>attendanceSheetHTML(rec,school,month,year,slots,i)).join('');
