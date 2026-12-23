@@ -102,10 +102,10 @@ window.CECFirebaseReady = (async () => {
         const existing = await getDoc(memberRef);
         if (!existing.exists()) {
           await setDoc(memberRef, { uid: user.uid, name, role: "miembro", inviteCode: code, joinedAt: serverTimestamp() });
-          await setDoc(doc(db, "userMicroregions", user.uid, "regions", invitation.regionId), {
-            regionId: invitation.regionId, regionName: invitation.regionName, role: "miembro", joinedAt: serverTimestamp()
-          });
         }
+        await setDoc(doc(db, "userMicroregions", user.uid, "regions", invitation.regionId), {
+          regionId: invitation.regionId, regionName: invitation.regionName, role: existing.exists() ? (existing.data().role || "miembro") : "miembro", joinedAt: serverTimestamp()
+        });
         return { id: invitation.regionId, name: invitation.regionName, community: invitation.community, zone: invitation.zone };
       }
     };
