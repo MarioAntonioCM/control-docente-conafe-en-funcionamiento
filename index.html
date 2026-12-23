@@ -39,7 +39,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, setPersistence, browserLocalPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAKZY68irL3Ls5puApFCC9CbtZ0xGYSXkc",
   authDomain: "red-educativa-comunitaria.firebaseapp.com",
@@ -72,6 +72,22 @@ window.CECFirebaseReady = (async () => {
       async getMembers(regionId) {
         const snap = await getDocs(collection(db, "microregions", regionId, "members"));
         return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      },
+      async listRequests(regionId) {
+        const base = collection(db, "microregions", regionId, "requests");
+        const [mine, all] = await Promise.all([
+          getDocs(query(base, where("recipientUid", "==", user.uid))),
+          getDocs(query(base, where("recipientUid", "==", "all")))
+        ]);
+        const rows = new Map();
+        [...mine.docs, ...all.docs].forEach(d => rows.set(d.id, { id: d.id, ...d.data() }));
+        return [...rows.values()].sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+      },
+      async submitRequestResponse(regionId, requestId, payload) {
+        await setDoc(doc(db, "microregions", regionId, "requests", requestId, "responses", user.uid), {
+          ...payload, ecUid: user.uid, ecName: localStorage.getItem("cec-educator-name") || "Educador Comunitario",
+          createdAt: serverTimestamp()
+        });
       },
       async joinRegion(code, name) {
         const inviteSnap = await getDoc(doc(db, "microregionInvitations", code));
