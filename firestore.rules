@@ -8,12 +8,8 @@ service cloud.firestore {
       return signedIn()
         && exists(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid));
     }
-    function isResponsible(regionId) {
-      return isMember(regionId)
-        && get(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid)).data.role == 'responsable';
-    }
 
-    // Datos privados de ECA: se conservan las reglas existentes.
+    // Datos privados de ECA: se conservan sus reglas existentes.
     match /users/{userId} {
       allow read, create, update, delete: if signedIn()
         && request.auth.uid == userId;
@@ -28,57 +24,53 @@ service cloud.firestore {
       }
     }
 
-    // Microregiones de EC. No se conceden permisos sobre expedientes de alumnos.
+    // EC solo puede consultar microregiones a las que ya pertenece.
+    // La creación y administración corresponde a ECA mediante su flujo autorizado.
     match /microregions/{regionId} {
-      allow create: if signedIn()
-        && request.resource.data.responsibleUid == request.auth.uid;
       allow get: if isMember(regionId);
-      allow list: if false;
-      allow update: if isResponsible(regionId)
-        && request.resource.data.responsibleUid == resource.data.responsibleUid;
-      allow delete: if isResponsible(regionId);
+      allow list, create, update, delete: if false;
 
       match /members/{memberUid} {
         allow get: if (signedIn() && request.auth.uid == memberUid) || isMember(regionId);
         allow list: if isMember(regionId);
+
+        // Un EC solo puede incorporarse con una invitación activa emitida por ECA.
         allow create: if signedIn()
           && request.auth.uid == memberUid
-          && (
-            (request.resource.data.role == 'responsable'
-              && get(/databases/$(database)/documents/microregions/$(regionId)).data.responsibleUid == request.auth.uid)
-            ||
-            (request.resource.data.role == 'miembro'
-              && exists(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode))
-              && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.regionId == regionId
-              && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.active == true)
-          );
-        allow update: if signedIn() && request.auth.uid == memberUid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.role == 'miembro'
+          && exists(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode))
+          && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.regionId == regionId
+          && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.active == true;
+
+        allow update: if signedIn()
+          && request.auth.uid == memberUid
           && request.resource.data.uid == resource.data.uid
-          && request.resource.data.role == resource.data.role;
-        allow delete: if isResponsible(regionId);
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+
+        allow delete: if false;
       }
     }
 
+    // El EC puede leer un código recibido para validar su invitación.
+    // No puede emitir, modificar ni revocar invitaciones.
     match /microregionInvitations/{code} {
       allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn()
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.active == true
-        && isResponsible(request.resource.data.regionId);
-      allow update, delete: if isResponsible(resource.data.regionId);
+      allow list, create, update, delete: if false;
     }
 
+    // Cada EC consulta únicamente su propia relación de pertenencia.
     match /userMicroregions/{userId}/regions/{regionId} {
       allow get, list: if signedIn() && request.auth.uid == userId;
       allow create: if signedIn()
         && request.auth.uid == userId
         && isMember(regionId)
-        && request.resource.data.regionId == regionId;
+        && request.resource.data.regionId == regionId
+        && request.resource.data.role == 'miembro';
       allow update, delete: if false;
     }
 
-    // Denegar por defecto cualquier ruta no contemplada.
     match /{document=**} {
       allow read, write: if false;
     }
