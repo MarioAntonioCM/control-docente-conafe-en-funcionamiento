@@ -262,6 +262,7 @@ function readZipEntries(bytes){
  }
  return files;
 }
+function putManyAtomic(items){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);for(const item of items)store.put(item);tx.oncomplete=()=>resolve(items.length);tx.onerror=()=>reject(tx.error||new Error('No se pudo guardar la restauración.'));tx.onabort=()=>reject(tx.error||new Error('La restauración se canceló y no se aplicaron cambios.'))})}
 async function importBackup(e){
  const file=e.target.files[0];if(!file)return;
  try{
@@ -273,13 +274,14 @@ async function importBackup(e){
    if(manifest.app!=='Control Educativo Comunitario'||manifest.format!=='CEC-BACKUP-ZIP'||!Array.isArray(manifest.records))throw new Error('El ZIP no es un respaldo válido de Control Educativo Comunitario.');
    data=manifest;for(const row of manifest.records)decoded.push(await backupDecode(row,files));
    if(decoded.length!==manifest.recordCount)throw new Error('El número de registros no coincide con el manifiesto.');
+   if(Number.isInteger(manifest.fileCount)&&files.size-1!==manifest.fileCount)throw new Error('El número de archivos adjuntos no coincide con el manifiesto.');
   }else{
    data=JSON.parse(await file.text());if(!Array.isArray(data.records))throw new Error('Formato JSON antiguo no reconocido.');
    for(const row of data.records){const x={...row};if(x.blobData){x.blob=dataToBlob(x.blobData,x.mime);delete x.blobData}if(x.photoData){x.photo=dataToBlob(x.photoData,'image/*');delete x.photoData}decoded.push(x)}
   }
   if(!decoded.every(x=>x&&typeof x.id==='string'&&x.type))throw new Error('El respaldo contiene registros sin identificador o tipo.');
   if(!confirm('Se verificó el respaldo. Se combinarán '+decoded.length+' registros con los datos de este dispositivo. Si un identificador ya existe, se actualizará ese registro. ¿Continuar?'))return;
-  for(const row of decoded)await put(row);
+  await putManyAtomic(decoded);
   if(data.localSettings&&typeof data.localSettings==='object')for(const [key,value] of Object.entries(data.localSettings)){if((key==='cec-app-state'||key.startsWith('cec-draft:'))&&typeof value==='string')localStorage.setItem(key,value)}
   if(typeof data.localSettings?.['cec-app-state']==='string'){try{const restoredState=JSON.parse(data.localSettings['cec-app-state']);if(restoredState&&typeof restoredState==='object')state={...state,...restoredState}}catch(e){}}
   alert('Respaldo restaurado. Registros recuperados: '+decoded.length+'. Los registros con el mismo identificador fueron actualizados.');
