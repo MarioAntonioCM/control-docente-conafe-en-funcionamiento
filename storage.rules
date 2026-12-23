@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isECA() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /eca-shared-resources/{ownerUid}/{fileName} {
+      allow read: if isECA();
+      allow create: if isECA()
+        && request.auth.uid == ownerUid
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/.*|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|application/vnd.ms-powerpoint|application/vnd.openxmlformats-officedocument.presentationml.presentation)');
+      allow update: if false;
+      allow delete: if isECA() && request.auth.uid == ownerUid;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
