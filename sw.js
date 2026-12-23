@@ -1,8 +1,8 @@
-/* Control Educativo Comunitario v3.3 — caché completa para uso sin conexión */
-const CACHE = 'control-educativo-comunitario-v3-4';
+/* Control Educativo Comunitario v3.5 — caché completa para uso sin conexión */
+const CACHE = 'control-educativo-comunitario-v3-5';
 const CACHE_PREFIXES = ['control-docente-', 'control-educativo-comunitario-'];
 const SHELL_FILES = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './firebase-init.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './assets/caratula-control-educativo.png', './assets/logo-educacion.png',
   './assets/logo-conafe.png', './assets/logo-encabezado.png',
