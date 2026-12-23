@@ -193,4 +193,10 @@ function dismissSplash(){const splash=document.getElementById('splash');if(splas
  navigator.serviceWorker.addEventListener('message',event=>{const d=event.data||{};if(d.type==='CEC_OFFLINE_PROGRESS')updateOfflineBadge(d.message||`Descargando materiales ${d.completed}/${d.total}`);if(d.type==='CEC_OFFLINE_READY'||d.type==='CEC_OFFLINE_STATUS')updateOfflineBadge(d.message||'Listo para uso sin conexión',!!d.ready||d.type==='CEC_OFFLINE_READY');if(d.type==='CEC_OFFLINE_ERROR')updateOfflineBadge(d.message||'No se completó la descarga sin conexión');});
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(reg=>{const ask=()=>{const worker=navigator.serviceWorker.controller||reg.active;if(worker)worker.postMessage({type:'CEC_GET_OFFLINE_STATUS'});};navigator.serviceWorker.addEventListener('controllerchange',ask);if(navigator.serviceWorker.controller)ask();else reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')ask();});});}).catch(err=>{updateOfflineBadge('No se pudo activar el modo sin conexión');console.warn('No se pudo activar el modo sin conexión:',err);});
 }})();
+// La conexión es independiente: si no hay red/Firebase, la app local continúa funcionando.
+if (navigator.onLine) {
+  import("./firebase-init.js").catch(error => {
+    console.warn("No se pudo cargar el módulo de Firebase; se conserva el modo local.", error);
+  });
+}
 </script></body></html>
