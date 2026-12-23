@@ -1,12 +1,27 @@
-ACTUALIZACIÓN 3.3 — LEER ANTES DE PUBLICAR
+NOTA DE ACTUALIZACIÓN — CONTROL EDUCATIVO COMUNITARIO
+Este archivo conserva su nombre histórico por compatibilidad, pero su contenido se actualizó el 23 de diciembre de 2026. Ya no debe tomarse como guía exclusiva de la versión 3.3.
 
-Esta actualización incorpora descarga automática de los 14 PDF y sus 14 miniaturas para poder consultarlos sin internet.
+CAMBIOS RECIENTES EN LA RAMA main
+- Se añadió descarga directa para los PDF del catálogo local.
+- Se conservan los enlaces individuales de Google Drive y el acceso a la carpeta compartida.
+- Se incorporó una primera versión de respaldo ZIP y restauración.
+- Se añadió un panel de estado con conteo de alumnos, expedientes y documentos pendientes.
+- Se actualizó la versión de caché del service worker a control-educativo-comunitario-v3-6.
 
-Publica el contenido descomprimido en el mismo sitio Netlify y conserva todas las carpetas. No subas el ZIP como un archivo único.
+ANTES DE PUBLICAR
+1. Descarga el ZIP completo de la rama main del repositorio.
+2. Descomprime el paquete.
+3. Publica todos los archivos y carpetas en el mismo sitio Netlify, conservando su estructura.
+4. No cambies el dominio de la aplicación.
+5. Abre la PWA con conexión para que reciba la nueva caché.
 
-Después de publicar, abre la aplicación con Wi-Fi/datos y déjala abierta hasta que el indicador superior muestre:
-"Aplicación y documentos disponibles sin conexión."
+DATOS Y RESPALDOS
+La base local IndexedDB sigue siendo controlDocenteConafe, almacén records, versión 1. No se debe borrar ni recrear durante una actualización normal.
+La función ZIP está incorporada en el código, pero esta entrega aún requiere prueba real en Android: crear un respaldo con adjuntos, abrirlo y restaurarlo en un segundo dispositivo. Hasta completar esa prueba, no uses el ZIP como única copia de seguridad.
+El ZIP no está cifrado y puede contener datos personales de menores y tutores. Protégelo.
 
-La biblioteca pesa aproximadamente 84 MB. La primera descarga puede tardar. No apagues el teléfono ni cierres la aplicación durante la preparación.
+MATERIALES SIN CONEXIÓN
+La caché puede descargar los PDF y miniaturas incluidos en documents/catalog.json. La descarga inicial requiere internet y espacio suficiente. Comprueba el indicador de estado antes de activar modo avión. Los enlaces de Drive y otros servicios externos requieren conexión.
 
-No borres datos de Chrome, no desinstales la PWA y no cambies la base local. Esta versión mantiene IndexedDB: controlDocenteConafe (versión 1).
+IMPORTANTE
+No borres los datos de Chrome, no desinstales la PWA y no limpies el almacenamiento del sitio para resolver problemas de actualización. Si la aplicación no se actualiza, conserva los datos y solicita revisión.
