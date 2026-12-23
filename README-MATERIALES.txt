@@ -1,34 +1,44 @@
-CONTROL EDUCATIVO COMUNITARIO — VERSIÓN 3.3
-Proyecto independiente · Desarrollado por Mario Antonio Cruz Marroquin
+CONTROL EDUCATIVO COMUNITARIO
+MATERIALES, ESTRUCTURA Y ESTADO DE LA ENTREGA
+Revisión: 23 de diciembre de 2026
+Rama principal: main
 
-CAMBIO PRINCIPAL: DISPONIBILIDAD SIN CONEXIÓN
-Esta versión actualiza el service worker para descargar y guardar en Cache Storage:
-- La aplicación, su manifiesto, iconos e imágenes de interfaz.
-- El catálogo de documentos.
-- Las 14 miniaturas de los PDF.
-- Los 14 documentos PDF completos (aprox. 83.7 MB en total).
+ESTRUCTURA DEL PROYECTO
+- index.html: aplicación principal.
+- sw.js: service worker y caché para funcionamiento sin conexión.
+- manifest.webmanifest: identidad e instalación PWA.
+- assets/ e icons/: imágenes, recursos e iconos.
+- documents/catalog.json: catálogo de documentos locales.
+- documents/: PDF originales y miniaturas.
 
-IMPORTANTE PARA LA PRIMERA INSTALACIÓN / ACTUALIZACIÓN
-1. Publica el contenido completo de este paquete en la raíz del mismo sitio de Netlify.
-2. Abre el sitio en Chrome con una conexión estable y suficiente espacio libre.
-3. Mantén abierta la aplicación mientras aparece el indicador "Guardando materiales sin conexión".
-4. Espera hasta que el indicador diga "Aplicación y documentos disponibles sin conexión".
-5. Después de confirmar ese mensaje, prueba abrir la aplicación con el modo avión.
+BIBLIOTECA DE DOCUMENTOS
+La biblioteca local presenta los archivos catalogados, sus miniaturas y enlaces para abrir o descargar los PDF. Se conservan los nombres originales de los documentos. Los PDF originales no se sustituyen por formularios; cuando existe un formulario complementario, se mantiene separado.
+La biblioteca de Google Drive conserva sus enlaces individuales para abrir/descargar y el acceso a la carpeta compartida.
 
-La descarga completa requiere conexión a internet la primera vez y aproximadamente 84 MB de espacio para los materiales, además de la caché del navegador. Si un archivo no se puede descargar o el dispositivo no tiene espacio suficiente, la nueva versión del service worker no se activa como lista; el indicador mostrará el error. No cierres la app ni apagues la conexión antes de que termine.
+DATOS LOCALES
+La aplicación utiliza IndexedDB:
+- Base: controlDocenteConafe
+- Almacén: records
+- Versión: 1
 
-DOCUMENTOS
-La carpeta documents contiene 14 PDF con sus nombres originales, catalog.json y la carpeta thumbs con miniaturas. Los PDF se conservan sin modificaciones. Los formularios de evaluación integrados siguen siendo formularios complementarios; no sustituyen la estructura oficial de los PDF originales.
+No borres esta base durante una actualización. Los registros permanecen en el dispositivo y no se sincronizan automáticamente con otro teléfono.
 
-DATOS DEL USUARIO
-La base de datos IndexedDB conserva el nombre y versión existentes: controlDocenteConafe, object store records, versión 1. No se cambia ni se elimina durante esta actualización. Los registros siguen almacenados localmente en el dispositivo. No desinstales la PWA ni borres los datos del sitio. Haz respaldos periódicos desde Respaldo y recuperación.
+RESPALDO Y RECUPERACIÓN
+El código actual incorpora:
+- Exportación de registros y objetos Blob adjuntos a un archivo ZIP.
+- Manifiesto con conteos y versión del formato.
+- Comprobación CRC de los archivos ZIP al restaurar.
+- Restauración que combina registros por identificador.
+- Importación de respaldos JSON antiguos.
+- Inclusión de configuración y borradores locales seleccionados.
 
-PUBLICACIÓN
-- index.html debe quedar en la raíz.
-- sw.js debe quedar en la raíz.
-- manifest.webmanifest e iconos deben conservar sus rutas.
-- La carpeta documents y la carpeta assets deben conservarse completas.
-- No subas solamente este ZIP; descomprímelo y publica su contenido respetando las carpetas.
+ESTADO DE VALIDACIÓN: la función ya está incorporada en main, pero todavía necesita pruebas de extremo a extremo en Chrome Android con registros reales, fotografías/documentos adjuntos y restauración en otro dispositivo. No se debe presentar como respaldo plenamente validado hasta completar esas pruebas. El ZIP no está cifrado; debe guardarse de forma privada.
 
-ALCANCE Y LIMITACIONES
-Esta entrega sigue siendo una PWA, no un APK nativo. El modo sin conexión cubre la interfaz y los materiales estáticos incluidos en el paquete. Funciones que dependan de servicios externos, enlaces externos o contenido nuevo no descargado seguirán necesitando conexión. La disponibilidad final también depende de que Chrome/Android permita almacenar la caché y de que la descarga inicial termine correctamente.
+ESTADO DE LOS MATERIALES SIN CONEXIÓN
+El service worker utiliza la caché control-educativo-comunitario-v3-6. La primera descarga de documentos requiere internet y almacenamiento disponible. Comprueba el indicador de la aplicación para confirmar que los materiales terminaron de guardarse. Los enlaces externos, por ejemplo Google Drive, siguen requiriendo conexión.
+
+ALCANCE ACTUAL
+Esta aplicación es una PWA y no un APK nativo. Las funciones que dependen de servicios externos no estarán disponibles sin conexión. La publicación se realiza en el sitio Netlify ya asociado al proyecto; conserva el mismo dominio para mantener la instalación y los datos locales.
+
+SEGURIDAD
+Los respaldos pueden contener información personal de alumnos y tutores. No compartas los archivos ZIP ni los guardes en carpetas públicas. La versión actual no cifra el ZIP.
