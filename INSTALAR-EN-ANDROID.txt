@@ -1,21 +1,30 @@
-CONTROL EDUCATIVO COMUNITARIO v3.0
+CONTROL EDUCATIVO COMUNITARIO
+INSTRUCCIONES DE INSTALACIÓN Y ACTUALIZACIÓN
+Revisión del proyecto: 23 de diciembre de 2026
+Código fuente: rama main del repositorio original.
 
-Estructura requerida en la raíz del sitio:
-/index.html
-/manifest.webmanifest
-/sw.js
-/assets/caratula-control-educativo.png
-/assets/logo-educacion.png
-/assets/logo-conafe.png
-/assets/logo-encabezado.png
-/assets/ilustracion-mujer.png
-/assets/pie-mujer-indigena.png
-/assets/lista-asistencia-original.png
-/icons/icon-192.png
-/icons/icon-512.png
+INSTALACIÓN EN ANDROID
+1. Abre con Google Chrome la dirección HTTPS de la aplicación publicada en Netlify.
+2. Abre el menú de Chrome y elige "Instalar aplicación" o "Agregar a pantalla principal", según la opción que muestre tu teléfono.
+3. Confirma la instalación. La aplicación es una PWA; no es un APK nativo.
 
-Publica el contenido por HTTPS y abre el sitio con Chrome. Usa el menú de Chrome > Instalar aplicación.
+ACTUALIZAR UNA INSTALACIÓN EXISTENTE
+1. Publica la versión completa del proyecto en el mismo sitio y conserva exactamente el mismo dominio/dirección.
+2. Conserva la estructura de carpetas: index.html, sw.js, manifest.webmanifest, assets/, icons/ y documents/.
+3. Abre la aplicación con internet y espera a que el navegador active la actualización.
+4. Cierra y vuelve a abrir la aplicación si todavía muestra la versión anterior.
 
-Para actualizar desde una versión anterior, sustituye los archivos del sitio con los de esta versión y conserva el mismo origen/URL. El nuevo service worker usa una caché nueva para cargar el formato de asistencia actualizado.
+IMPORTANTE: PROTECCIÓN DE LOS DATOS
+- Los registros se guardan localmente en el dispositivo mediante IndexedDB (base controlDocenteConafe, almacén records).
+- No borres los datos del sitio en Chrome ni desinstales la aplicación para intentar actualizarla.
+- Antes de cambiar de teléfono, borrar datos o reinstalar, crea un respaldo desde "Respaldo y recuperación".
+- La aplicación incorpora exportación/restauración ZIP en el código actual. Aún debe probarse en el teléfono con datos reales antes de confiar en ella como única copia. Conserva también una copia independiente de tus documentos importantes.
+- El archivo ZIP no está cifrado. Guárdalo en un lugar privado y no lo compartas: puede contener datos de alumnos y tutores.
 
-No borres los datos del sitio ni desinstales una instalación previa sin exportar antes un respaldo. Los datos se conservan localmente en el dispositivo; no se sincronizan automáticamente con otro teléfono.
+MODO SIN CONEXIÓN
+La aplicación puede guardar la interfaz y los materiales incluidos en la caché. La primera descarga de documentos requiere internet y espacio libre. Espera a que el indicador de disponibilidad sin conexión confirme que terminó. Los enlaces y servicios externos siguen necesitando conexión.
+
+PUBLICACIÓN
+Este proyecto se publica como sitio estático/PWA en Netlify. Publica el contenido del proyecto en la raíz del sitio; no subas el ZIP como si fuera una página. No cambies de sitio ni de dominio para actualizar la instalación existente.
+
+Si algo no funciona después de una actualización, no borres los datos locales. Conserva el respaldo y reporta el mensaje de error.
