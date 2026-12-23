@@ -1,0 +1,26 @@
+name: Empaquetar proyecto EC
+
+on:
+  push:
+    branches:
+      - firebase-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Crear ZIP completo del proyecto
+        run: git archive --format=zip --output=Control-Educativo-Comunitario-EC.zip HEAD
+      - name: Publicar ZIP como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Control-Educativo-Comunitario-EC
+          path: Control-Educativo-Comunitario-EC.zip
+          if-no-files-found: error
+          retention-days: 30
