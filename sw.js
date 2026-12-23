@@ -35,35 +35,13 @@ async function retryAdd(cache, url, attempts = 3) {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    try {
-      const cache = await caches.open(CACHE);
-      await cache.addAll(SHELL_FILES);
-      const catalogResponse = await cache.match(localUrl('./documents/catalog.json'));
-      if (!catalogResponse) throw new Error('No se pudo leer el catálogo de documentos.');
-      const docs = await catalogResponse.json();
-      const resources = [];
-      for (const doc of docs) {
-        if (doc.file) resources.push(localUrl(`./documents/${doc.file}`));
-        if (doc.thumb) resources.push(localUrl(`./${doc.thumb}`));
-      }
-      const uniqueResources = [...new Set(resources)];
-      let completed = 0;
-      await notifyAll({ type: 'CEC_OFFLINE_PROGRESS', completed, total: uniqueResources.length, message: 'Preparando documentos para uso sin conexión…' });
-      // Descarga secuencial: reduce picos de memoria y permite reintentar cada archivo.
-      for (const url of uniqueResources) {
-        await retryAdd(cache, url);
-        completed++;
-        await notifyAll({ type: 'CEC_OFFLINE_PROGRESS', completed, total: uniqueResources.length, message: `Guardando materiales sin conexión: ${completed} de ${uniqueResources.length}` });
-      }
-      await notifyAll({ type: 'CEC_OFFLINE_READY', completed, total: uniqueResources.length, message: 'Aplicación y documentos preparados para uso sin conexión.' });
-      await self.skipWaiting();
-    } catch (error) {
-      await notifyAll({ type: 'CEC_OFFLINE_ERROR', message: `No se pudo completar la descarga sin conexión: ${error.message}` });
-      throw error; // No activar una versión incompleta.
-    }
+    // Solo se prepara la estructura básica de la aplicación.
+    // Los PDF y sus carátulas no se descargan ni almacenan automáticamente.
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL_FILES);
+    await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -73,24 +51,6 @@ self.addEventListener('activate', event => {
   })());
 });
 
-async function statusFor(client) {
-  const cache = await caches.open(CACHE);
-  const catalogResponse = await cache.match(localUrl('./documents/catalog.json'));
-  if (!catalogResponse) return client.postMessage({ type: 'CEC_OFFLINE_STATUS', ready: false, message: 'Aún no se ha preparado la biblioteca sin conexión.' });
-  const docs = await catalogResponse.json();
-  const resources = [];
-  for (const doc of docs) {
-    if (doc.file) resources.push(localUrl(`./documents/${doc.file}`));
-    if (doc.thumb) resources.push(localUrl(`./${doc.thumb}`));
-  }
-  const uniqueResources = [...new Set(resources)];
-  let count = 0;
-  for (const url of uniqueResources) if (await cache.match(url)) count++;
-  client.postMessage({ type: 'CEC_OFFLINE_STATUS', ready: count === uniqueResources.length, completed: count, total: uniqueResources.length, message: count === uniqueResources.length ? 'Aplicación y documentos disponibles sin conexión.' : `Materiales guardados: ${count} de ${uniqueResources.length}.` });
-}
-self.addEventListener('message', event => {
-  if (event.data?.type === 'CEC_GET_OFFLINE_STATUS' && event.source) event.waitUntil(statusFor(event.source));
-});
 
 async function rangeFromCachedResponse(cached, rangeHeader) {
   const blob = await cached.blob();
