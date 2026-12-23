@@ -101,7 +101,7 @@ window.CECFirebaseReady = (async () => {
         const memberRef = doc(db, "microregions", invitation.regionId, "members", user.uid);
         const existing = await getDoc(memberRef);
         if (!existing.exists()) {
-          await setDoc(memberRef, { uid: user.uid, name, role: "miembro", joinedAt: serverTimestamp() });
+          await setDoc(memberRef, { uid: user.uid, name, role: "miembro", inviteCode: code, joinedAt: serverTimestamp() });
           await setDoc(doc(db, "userMicroregions", user.uid, "regions", invitation.regionId), {
             regionId: invitation.regionId, regionName: invitation.regionName, role: "miembro", joinedAt: serverTimestamp()
           });
