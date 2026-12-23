@@ -39,7 +39,8 @@ service cloud.firestore {
       allow delete: if isResponsible(regionId);
 
       match /members/{memberUid} {
-        allow get, list: if isMember(regionId);
+        allow get: if (signedIn() && request.auth.uid == memberUid) || isMember(regionId);
+        allow list: if isMember(regionId);
         allow create: if signedIn()
           && request.auth.uid == memberUid
           && (
