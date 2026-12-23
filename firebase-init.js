@@ -26,12 +26,12 @@ try {
   // Mantiene la identidad en este navegador/dispositivo.
   await setPersistence(auth, browserLocalPersistence);
 
-  // Reutiliza la identidad existente; crea una solo si todavía no existe.
-  const credential = auth.currentUser
-    ? { user: auth.currentUser }
-    : await signInAnonymously(auth);
+  // Espera a que Firebase restaure la sesión guardada antes de decidir
+  // si necesita crear una identidad anónima nueva. Evita duplicados
+  // por leer currentUser demasiado pronto al iniciar la aplicación.
+  await auth.authStateReady();
 
-  const user = credential.user;
+  const user = auth.currentUser || (await signInAnonymously(auth)).user;
 
   window.REC_FIREBASE = Object.freeze({
     app,
