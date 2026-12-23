@@ -59,27 +59,6 @@ window.CECFirebaseReady = (async () => {
     const db = getFirestore(app);
     window.CECFirebase = {
       user, db,
-      async createRegion(data) {
-        const regionRef = doc(collection(db, "microregions"));
-        const code = data.code;
-        await setDoc(regionRef, {
-          name: data.name, community: data.community, zone: data.zone || "",
-          description: data.description || "", responsibleUid: user.uid,
-          responsibleName: data.responsibleName, inviteCode: code,
-          createdAt: serverTimestamp()
-        });
-        await setDoc(doc(db, "microregions", regionRef.id, "members", user.uid), {
-          uid: user.uid, name: data.responsibleName, role: "responsable", joinedAt: serverTimestamp()
-        });
-        await setDoc(doc(db, "userMicroregions", user.uid, "regions", regionRef.id), {
-          regionId: regionRef.id, regionName: data.name, role: "responsable", joinedAt: serverTimestamp()
-        });
-        await setDoc(doc(db, "microregionInvitations", code), {
-          code, regionId: regionRef.id, regionName: data.name, community: data.community,
-          zone: data.zone || "", createdBy: user.uid, active: true, createdAt: serverTimestamp()
-        });
-        return { id: regionRef.id, code };
-      },
       async listRegions() {
         const memberships = await getDocs(collection(db, "userMicroregions", user.uid, "regions"));
         const result = [];
@@ -156,17 +135,12 @@ async function microregionsPage(){
   const inviteUrl=location.origin+location.pathname+"?microinvite="+encodeURIComponent(selected.inviteCode||"");
   detail='<div class="card stack"><div class="between"><div><h3>'+esc(selected.name)+'</h3><div class="muted">'+esc(selected.community||"")+(selected.zone?" · "+esc(selected.zone):"")+'</div></div><span class="pill">'+(isOwner?"Responsable":"Integrante")+'</span></div><p>'+esc(selected.description||"Sin descripción adicional.")+'</p>'+(isOwner?'<div class="notice">Código de invitación: <strong>'+esc(selected.inviteCode||"No disponible")+'</strong><br>Comparte este enlace para que otros educadores se incorporen:</div><input id="mrInviteUrl" readonly value="'+esc(inviteUrl)+'"><div class="row"><button type="button" data-mr-share="'+esc(inviteUrl)+'">Compartir invitación</button><button type="button" class="secondary" data-mr-copy="'+esc(inviteUrl)+'">Copiar enlace</button></div>':'<div class="notice">La invitación es administrada por la persona responsable de esta microregión.</div>')+'<div class="row"><button type="button" class="secondary" data-mr-back>Volver a mis microregiones</button></div></div><div class="card"><h3>Integrantes ('+members.length+')</h3><div class="list">'+(members.map(m=>'<div class="item"><div><strong>'+esc(m.name||"Educador Comunitario")+'</strong><small>'+esc(m.role==="responsable"?"Responsable":"Integrante")+'</small></div></div>').join("")||'<div class="empty">Todavía no hay integrantes.</div>')+'</div></div>';
  }else{
-  detail='<div class="grid"><div class="card stack"><h3>Crear una microregión</h3><p class="muted">Registra una microregión y comparte una invitación con otros educadores.</p><form id="mrCreateForm" class="stack"><div class="field"><label>Tu nombre como Educador Comunitario</label><input name="responsibleName" required maxlength="100" value="'+esc(name)+'" placeholder="Nombre completo"></div><div class="field"><label>Nombre de la microregión</label><input name="name" required maxlength="100" placeholder="Ej. Microregión Costa"></div><div class="field"><label>Comunidad o zona</label><input name="community" required maxlength="120" placeholder="Comunidad de referencia"></div><div class="field"><label>Zona o localidades que comprende (opcional)</label><input name="zone" maxlength="180" placeholder="Localidades o zona"></div><div class="field"><label>Descripción (opcional)</label><textarea name="description" maxlength="500" placeholder="Información general de la microregión"></textarea></div><button type="submit">Crear microregión</button></form></div><div class="card stack"><h3>Unirme con una invitación</h3><p class="muted">Escribe el código que te compartió el responsable o abre el enlace recibido por WhatsApp.</p><form id="mrJoinForm" class="stack"><div class="field"><label>Tu nombre como Educador Comunitario</label><input name="memberName" required maxlength="100" value="'+esc(name)+'" placeholder="Nombre completo"></div><div class="field"><label>Código de invitación</label><input name="code" required maxlength="10" value="'+esc(inviteFromLink.toUpperCase())+'" placeholder="Ej. ABC234XY89" autocapitalize="characters"></div><button type="submit">Aceptar invitación e incorporarme</button></form></div></div><div class="card" style="margin-top:15px"><h3>Mis microregiones</h3><div class="list">'+(regions.map(r=>'<div class="item"><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.community||"")+' · '+(r.myRole==="responsable"?"Responsable":"Integrante")+'</small></div><button type="button" class="small" data-mr-open="'+esc(r.id)+'">Abrir</button></div>').join("")||'<div class="empty">Todavía no perteneces a ninguna microregión.</div>')+'</div></div>';
+  detail='<div class="card stack"><h3>Unirme a una microregión</h3><p class="muted">La microregión la crea y administra tu ECA. Para incorporarte, abre el enlace que te compartió o escribe el código de invitación.</p><p class="muted">Escribe el código que te compartió el responsable o abre el enlace recibido por WhatsApp.</p><form id="mrJoinForm" class="stack"><div class="field"><label>Tu nombre como Educador Comunitario</label><input name="memberName" required maxlength="100" value="'+esc(name)+'" placeholder="Nombre completo"></div><div class="field"><label>Código de invitación</label><input name="code" required maxlength="10" value="'+esc(inviteFromLink.toUpperCase())+'" placeholder="Ej. ABC234XY89" autocapitalize="characters"></div><button type="submit">Aceptar invitación e incorporarme</button></form></div><div class="card" style="margin-top:15px"><h3>Mis microregiones</h3><div class="list">'+(regions.map(r=>'<div class="item"><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.community||"")+' · '+(r.myRole==="responsable"?"Responsable":"Integrante")+'</small></div><button type="button" class="small" data-mr-open="'+esc(r.id)+'">Abrir</button></div>').join("")||'<div class="empty">Todavía no perteneces a ninguna microregión.</div>')+'</div></div>';
  }
  return shell("Microregional","Tu espacio para organizarte con otros Educadores Comunitarios. La información de alumnos y tus registros locales no se comparte aquí.",detail+'<div id="mrStatus" class="muted" role="status" style="margin-top:12px"></div>');
 }
 function bindMicroregions(){
  const status=$('#mrStatus'),say=t=>{if(status)status.textContent=t};
- $('#mrCreateForm')?.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries());
-  try{const cloud=window.CECFirebase;if(!cloud)throw new Error("No hay conexión con Firebase.");localStorage.setItem("cec-educator-name",d.responsibleName.trim());const result=await cloud.createRegion({...d,code:makeMicroregionCode()});state.microregionId=result.id;history.replaceState(null,"",location.pathname);await render();alert("Microregión creada. Ya puedes compartir la invitación.");}
-  catch(err){say("No se pudo crear la microregión: "+err.message);}
- });
  $('#mrJoinForm')?.addEventListener('submit',async e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());
   try{const cloud=window.CECFirebase;if(!cloud)throw new Error("No hay conexión con Firebase.");localStorage.setItem("cec-educator-name",d.memberName.trim());const joined=await cloud.joinRegion(d.code.trim().toUpperCase(),d.memberName.trim());state.microregionId=joined.id;history.replaceState(null,"",location.pathname);await render();alert("Te incorporaste a la microregión: "+joined.name);}
