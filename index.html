@@ -372,12 +372,18 @@ $('#studentSchool')?.addEventListener('change',e=>{let sc=(window.__schoolsForSt
 async function saveAttendance(changed){
  let schools=await records('school'),school=schools.find(x=>x.id===(state.attendanceSchool||state.school||schools[0]?.id));if(!school)return;
  let id=attendanceKey(school.id,Number(state.attendanceYear),Number(state.attendanceMonth)),rec=await get(id);if(!rec)return;
+ const syncValue=(selector,attribute,value)=>{
+  const key=changed?.getAttribute?.(attribute);
+  if(key===null||key===undefined)return;
+  document.querySelectorAll(selector).forEach(el=>{if(el!==changed&&el.getAttribute(attribute)===key)el.value=value});
+ };
+ if(changed?.matches?.('[data-att-teacher]'))document.querySelectorAll('[data-att-teacher]').forEach(el=>{if(el!==changed)el.value=changed.value});
  const teacherInput=changed?.matches?.('[data-att-teacher]')?changed:document.querySelector('[data-att-teacher]');
  rec.teacher=teacherInput?.value||'';school.educator=rec.teacher;await put(school);
  const ensureRow=i=>{if(!rec.rows[i])rec.rows[i]={studentId:'',name:'',grade:''};return rec.rows[i]};
  const saveField=(selector,attribute,property,manualFlag)=>{
   if(changed?.matches?.(selector)){
-   const i=Number(changed.getAttribute(attribute)),row=ensureRow(i);row[property]=changed.value;if(manualFlag)row[manualFlag]=true;return;
+   const i=Number(changed.getAttribute(attribute)),row=ensureRow(i);row[property]=changed.value;if(manualFlag)row[manualFlag]=true;syncValue(selector,attribute,changed.value);return;
   }
   if(changed)return;
   const seen=new Set();
