@@ -290,14 +290,18 @@ function attendanceDatePages(year,month){
  const last=new Date(year,month+1,0).getDate();
  const workdays=[];
  for(let day=1;day<=last;day++){
-  const date=new Date(year,month,day),weekday=date.getDay();
-  // El 1 de enero es día festivo oficial: no ocupa una casilla de asistencia.
+  const date=new Date(year,month,day,12),weekday=date.getDay();
+  // Se excluyen sábados y domingos; el 1 de enero es festivo oficial.
   if(weekday>=1&&weekday<=5&&!(month===0&&day===1))workdays.push(date);
  }
+ // Alinear el primer día hábil con su columna real (L, M, M, J o V).
+ const firstOffset=workdays.length?(workdays[0].getDay()+6)%7:0;
+ const calendarSlots=Array(firstOffset).fill(null).concat(workdays);
+ while(calendarSlots.length%5)calendarSlots.push(null);
  const pages=[];
- for(let start=0;start<workdays.length;start+=20){
+ for(let start=0;start<calendarSlots.length;start+=20){
   const slots=Array(20).fill(null);
-  workdays.slice(start,start+20).forEach((date,index)=>{slots[index]=date;});
+  calendarSlots.slice(start,start+20).forEach((date,index)=>{slots[index]=date;});
   pages.push(slots);
  }
  return pages.length?pages:[Array(20).fill(null)];
