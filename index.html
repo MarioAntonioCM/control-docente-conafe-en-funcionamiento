@@ -18,18 +18,6 @@
 
 #splash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#65001d;overflow:hidden;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;touch-action:manipulation;cursor:pointer}#splash.hide{opacity:0;visibility:hidden;pointer-events:none}#splash .splash-art{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;animation:splashReveal 1.25s cubic-bezier(.2,.75,.25,1) both}@keyframes splashReveal{from{opacity:.35;transform:scale(1.035);filter:brightness(.78)}to{opacity:1;transform:scale(1);filter:brightness(1)}}@media(prefers-reduced-motion:reduce){#splash .splash-art{animation:none}#splash{transition:none}}@media print{#splash{display:none!important}}
 
-.att-scroll{overflow-x:auto;padding:8px 0}.att-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none}.att-canvas{position:relative;width:612px;height:792px;flex:none;background:url('./assets/lista-asistencia-original.png') center/100% 100% no-repeat;margin:0 auto}.att-canvas+.att-canvas{margin-top:14px}.att-date{position:absolute;display:flex;align-items:center;justify-content:center;color:#111;font:7px Arial,sans-serif;z-index:2;pointer-events:none}.att-overlay{position:absolute;box-sizing:border-box;margin:0;border:0;border-radius:0;background:transparent;color:#111;font:8px Arial,sans-serif;padding:0 1px;min-width:0;z-index:2}.att-meta-teacher{left:36.72%;top:14.4%;width:57.25%;height:1.4%}.att-meta-community{left:16.42%;top:16.12%;width:29%;height:1.4%}.att-meta-municipality{left:55.46%;top:16.12%;width:20.62%;height:1.4%}.att-meta-cct{left:80.5%;top:16.12%;width:13.42%;height:1.4%}.att-meta-school{left:25%;top:17.82%;width:31.34%;height:1.4%}.att-meta-program{left:76.08%;top:17.82%;width:17.92%;height:1.4%}.att-month-value{left:40.77%;top:20.96%;width:6.32%;height:2.69%;text-align:center;font-size:9px;font-weight:600}
-.att-calendar-grid{position:absolute;left:47.06%;top:26.26%;width:48.80%;height:38.46%;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:5.68% repeat(16,minmax(0,1fr));background:transparent;border:0;overflow:hidden;z-index:3}
-.att-grid-cell{box-sizing:border-box;min-width:0;min-height:0;border:0;border-radius:0;background:transparent;color:#111;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;font:6px/1 Arial,sans-serif}
-.att-grid-weekday{font-weight:700;font-size:5px;background:#f4f4f4}
-.att-grid-date{font-size:5px;font-weight:600}
-.att-grid-cell.week-end{border-right:0}
-.att-grid-mark{width:100%;height:100%;font-size:6px;font-weight:700;line-height:1;cursor:pointer}
-.att-grid-mark:focus{outline:1px solid #28654f;background:#e8eeea}
-.att-student-name{left:9.48%;width:31.29%;padding-left:3px;font-size:7px}.att-student-number{left:5.88%;width:3.60%;text-align:center;font-size:6px}
-.att-student-grade{left:40.77%;width:6.37%;text-align:center;font-size:7px}.att-student-name{left:9.48%;width:31.29%;padding-left:3px;font-size:7px}.att-student-number{left:5.88%;width:3.60%;text-align:center;font-size:6px}.att-student-grade{left:40.77%;width:6.37%;text-align:center;font-size:7px}.att-mark{padding:0;text-align:center;font-size:7px;font-weight:700;line-height:1;color:#111;cursor:pointer}.att-mark:focus,.att-student-name:focus,.att-student-grade:focus,.att-overlay:focus{outline:1px solid #28654f;background:#e8eeea}
-@media print{@page{size:letter portrait;margin:0}body{background:#fff}.side,.top,.footer,.att-screen-only,.no-print,details,.content>.between{display:none!important}.app,.main,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}.att-scroll{overflow:visible;padding:0}.att-canvas{width:8.5in;height:11in;margin:0;background-size:100% 100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}.att-canvas:not(:last-child){break-after:page;page-break-after:always}.att-overlay{font-size:7pt}.att-month-value{font-size:8pt}.att-calendar-grid{grid-template-rows:5.68% repeat(16,minmax(0,1fr))}.att-grid-cell{font-size:4.5pt}.att-grid-mark{font-size:5pt}.att-student-name,.att-student-grade{font-size:6pt}}
-
 /* v3.1: examples, editor canvas and mobile controls */
 #splash{position:fixed;isolation:isolate}#splash:after{content:"";position:absolute;left:33%;top:49.5%;width:34%;height:15%;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,rgba(111,5,34,.99) 0%,rgba(124,8,38,.96) 48%,rgba(130,10,42,.78) 68%,rgba(130,10,42,0) 100%)}
 .buttonlike{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:10px;background:#173e35;color:white;font-weight:600;font-size:12px;cursor:pointer}.buttonlike.secondary{background:#e8eeea;color:#173e35}.example-open{display:inline-flex;align-items:center;gap:7px;background:#eef3ef;color:#173e35;border:1px solid #cbd9d0;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -40,29 +28,6 @@
 
 .drive-card{display:flex;gap:13px;align-items:stretch}.drive-cover{width:116px;min-width:116px;min-height:160px;border-radius:9px;padding:11px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;background:linear-gradient(145deg,#28574b,#173e35);box-shadow:inset 0 0 0 1px #ffffff40}.drive-cover-1{background:linear-gradient(145deg,#426a83,#1c3446)}.drive-cover-2{background:linear-gradient(145deg,#8a6b35,#4e3918)}.drive-cover-3{background:linear-gradient(145deg,#6c496f,#38243f)}.drive-cover-4{background:linear-gradient(145deg,#427a6a,#21483d)}.drive-cover-5{background:linear-gradient(145deg,#9a4c53,#54232d)}.drive-mark{font-size:10px;letter-spacing:2px;font-weight:900;border-bottom:1px solid #ffffff88;padding-bottom:7px}.drive-kind{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#ffe6b9}.drive-cover strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}.drive-cover small{font-size:7px;letter-spacing:.7px;color:#ffffffc9}.drive-info{min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}.drive-info>strong{font-size:13px;line-height:1.3}.drive-info .row{margin-top:3px}.drive-info .buttonlike{font-size:11px;padding:7px 9px}.drive-grid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}@media(max-width:560px){.drive-grid{grid-template-columns:1fr}.drive-cover{width:98px;min-width:98px;min-height:145px}.drive-info .row{gap:6px}}
 .document-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}.document-card{display:flex;gap:13px;align-items:flex-start;min-width:0}.document-cover{width:104px;min-width:104px;height:142px;border:1px solid var(--line);border-radius:7px;background:#f3f5f3;overflow:hidden;display:grid;place-items:center}.document-cover img{width:100%;height:100%;object-fit:contain;background:white}.document-placeholder{font-weight:800;color:var(--green);font-size:24px}.document-info{min-width:0;display:grid;gap:5px}.document-info strong{font-size:12px;overflow-wrap:anywhere}.document-info p{font-size:13px;margin:2px 0;color:var(--muted)}.editable-eval{min-width:900px}.editable-eval input,.editable-eval textarea{min-width:130px;font-size:12px}.editable-eval textarea{min-height:70px}@media(max-width:560px){.document-card{gap:10px}.document-cover{width:82px;min-width:82px;height:116px}.document-grid{grid-template-columns:1fr}}
-
-/* Hoja oficial: imagen original como fondo y campos HTML editables alineados sobre ella. */
-.att-scroll{overflow:auto;padding:10px 0}
-.att-paper{position:relative;width:min(100%,612px);aspect-ratio:612/792;margin:0 auto 16px;background:#fff url("./assets/lista-asistencia-original.png") center/100% 100% no-repeat;box-shadow:0 2px 12px #0002;break-after:page;page-break-after:always;overflow:hidden}
-.att-overlay{position:absolute;box-sizing:border-box;margin:0;padding:1px 2px;border:0;border-radius:0;background:transparent;color:#111;font:7px Arial,sans-serif;line-height:1.1;min-width:0;z-index:2}
-.att-overlay:focus{outline:1px solid #287253;background:#ffffffb8}
-.att-name-input{text-align:left;font-size:7px}
-.att-grade-input{text-align:center;font-size:7px}
-.att-month-input{text-align:center;font-weight:700;font-size:7px}
-.att-mark-button{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;color:#111;font:bold 8px Arial,sans-serif;line-height:1;white-space:nowrap;cursor:pointer}
-.att-mark-button:hover{background:#dcebe480}
-.att-sign-input{text-align:center;font-size:7px}
-.att-seal-input{text-align:center;font-size:7px}
-.att-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-@media(max-width:650px){.att-paper{width:100%;box-shadow:none}}
-@media print{
- @page{size:letter portrait;margin:0}
- body{background:#fff!important}
- .att-paper{width:8.5in;height:11in;aspect-ratio:auto;margin:0;box-shadow:none;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .att-paper:last-child{break-after:auto;page-break-after:auto}
- .att-screen-only,.att-toolbar,.notice{display:none!important}
- .att-overlay{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-}
 
 /* Reconstrucción de la hoja: una sola capa de campos, cada celda ocupa exactamente su columna y renglón. */
 .att-scroll{overflow:auto;padding:12px 0}
