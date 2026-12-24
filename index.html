@@ -63,6 +63,35 @@
  .att-screen-only,.att-toolbar,.notice{display:none!important}
  .att-overlay{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* Reconstrucción de la hoja: una sola capa de campos, cada celda ocupa exactamente su columna y renglón. */
+.att-scroll{overflow:auto;padding:12px 0}
+.att-paper{position:relative;width:min(100%,612px);aspect-ratio:1224/1584;margin:0 auto 16px;background:#fff url("./assets/lista-asistencia-original.png") center/100% 100% no-repeat;box-shadow:0 2px 12px #0002;overflow:hidden;break-after:page;page-break-after:always}
+.att-field,.att-static{position:absolute;box-sizing:border-box;min-width:0;margin:0;border:0;border-radius:0;padding:0 2px;background:transparent;color:#111;font:7px/1.1 Arial,sans-serif;z-index:2}
+.att-field:focus{outline:1px solid #287253;background:#ffffffd9;z-index:4}
+.att-meta{font-size:7px}
+.att-cycle{font-size:7px;text-align:center;color:#111}
+.att-month-input{text-align:center;font-size:9px;font-weight:700}
+.att-static{display:flex;align-items:center;justify-content:center;pointer-events:none}
+.att-date{font-size:8px;font-weight:700}
+.att-number{font-size:7px}
+.att-name-input{text-align:left;font-size:7px}
+.att-grade-input{text-align:center;font-size:7px}
+.att-mark-button{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;color:#111;font:bold 8px/1 Arial,sans-serif;white-space:nowrap;cursor:pointer;overflow:hidden}
+.att-mark-button:focus{outline:1px solid #287253;background:#ffffffd9;z-index:5}
+.att-mark-button:hover{background:#dcebe480}
+.att-sign-input{text-align:center;font-size:7px}
+.att-seal-input{text-align:center;font-size:8px}
+@media(max-width:650px){.att-paper{width:100%;box-shadow:none}}
+@media print{
+ @page{size:letter portrait;margin:0}
+ body{background:#fff!important}
+ .att-paper{width:8.5in;height:11in;aspect-ratio:auto;margin:0;box-shadow:none;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .att-paper:last-child{break-after:auto;page-break-after:auto}
+ .att-screen-only,.att-toolbar,.notice{display:none!important}
+ .att-field,.att-static,.att-mark-button{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
 </style></head><body>
 <section id="splash" aria-label="Carátula de Control Educativo Comunitario" role="button" tabindex="0" aria-label="Toca dos veces para omitir la animación"><img class="splash-art" src="./assets/caratula-control-educativo.png" alt="Control Educativo Comunitario. Sistema Integral para Educadores Comunitarios. Proyecto independiente. Desarrollado por Mario Antonio Cruz Marroquin. Contacto: antonio2808@live.com.mx." draggable="false"></section>
 <div class="app"><aside class="side" id="sidebar"><div class="brand">✦ CONTROL EDUCATIVO COMUNITARIO</div><div class="subbrand">Sistema Integral para Educadores Comunitarios</div><div class="navgroup">Inicio</div><button class="nav active" data-page="inicio">⌂ &nbsp; Panel principal</button><div class="navgroup">Servicios educativos</div><button class="nav" data-page="escuelas">▣ &nbsp; Escuelas y niveles</button><button class="nav" data-page="alumnos">♙ &nbsp; Población escolar</button><button class="nav" data-page="expedientes">▤ &nbsp; Expedientes de alumnos</button><div class="navgroup">Trabajo docente</div><button class="nav" data-page="asistencia">✓ &nbsp; Listas de asistencia</button><button class="nav" data-page="incidencias">! &nbsp; Cuaderno de incidencias</button><button class="nav" data-page="planeaciones">▧ &nbsp; Planeaciones</button><button class="nav" data-page="observacion">◎ &nbsp; Registro de observación</button><button class="nav" data-page="tutoria">☷ &nbsp; Registro de tutoría</button><button class="nav" data-page="agenda">▦ &nbsp; Agenda de actividades</button><div class="navgroup">Material pedagógico</div><button class="nav" data-page="temas">✎ &nbsp; Temas de interés</button><button class="nav" data-page="portadores">▤ &nbsp; Portadores de texto</button><button class="nav" data-page="editor">▱ &nbsp; Editor de documentos</button><button class="nav" data-page="documentos">▣ &nbsp; Material de apoyo y documentos</button><button class="nav" data-page="drive">▤ &nbsp; Biblioteca Google Drive</button><div class="navgroup">Evaluación</div><button class="nav" data-page="evaluacion">◫ &nbsp; Diagnósticos y evaluación</button><div class="navgroup">Colaboración</div><button class="nav" data-page="microregiones">◎ &nbsp; Microregional</button><div class="navgroup">Datos</div><button class="nav" data-page="respaldo">⇧ &nbsp; Respaldo y recuperación</button><button class="nav" data-page="demostracion">◇ &nbsp; Datos de demostración</button></aside>
@@ -311,39 +340,44 @@ function attendanceDatePages(year,month){
 function attendanceGrade(value){let m=String(value||'').match(/([1-6])\s*°?/);return m?m[1]+'°':String(value||'')}
 function attendanceSheetHTML(rec,school,month,year,slots,pageIndex,datePageIndex=0){
  const dateValue=d=>d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):"";
- const continuation=datePageIndex>0?" · CONTINUACIÓN "+(datePageIndex+1):"";
- const pct=n=>(n/1584*100).toFixed(4)+"%";
- const xpct=n=>(n/1224*100).toFixed(4)+"%";
- const overlay=(name,value,x,y,w,h,extra="")=>'<input class="att-overlay '+extra+'" '+name+' value="'+esc(value||"")+'" style="left:'+xpct(x)+';top:'+pct(y)+';width:'+xpct(w)+';height:'+pct(h)+'">';
+ const X=n=>(n/1224*100).toFixed(4)+"%",Y=n=>(n/1584*100).toFixed(4)+"%";
+ const input=(attrs,value,x,y,w,h,cls="")=>'<input class="att-field '+cls+'" '+attrs+' value="'+esc(value||"")+'" style="left:'+X(x)+';top:'+Y(y)+';width:'+X(w)+';height:'+Y(h)+'">';
+ const text=(value,x,y,w,h,cls="")=>'<span class="att-static '+cls+'" style="left:'+X(x)+';top:'+Y(y)+';width:'+X(w)+';height:'+Y(h)+'">'+esc(value||"")+'</span>';
  const fields=[];
- fields.push(overlay('data-att-teacher',rec.teacher||school.educator||"",399,202,625,28));
- fields.push(overlay('data-att-schoolfield="community"',school.community||"",177,230,315,25));
- fields.push(overlay('data-att-schoolfield="municipality"',school.municipality||"",606,230,310,25));
- fields.push(overlay('data-att-schoolfield="cct"',school.cct||"",967,230,180,25));
- fields.push(overlay('data-att-schoolfield="name"',school.name||"",270,253,345,25));
- fields.push(overlay('data-att-schoolfield="program"',school.program||school.level||"",830,253,320,25));
- fields.push(overlay('data-att-month',ATT_MONTHS[month].toUpperCase()+" "+year,445,297,68,34,'att-month-input'));
- const dateCells=slots.map((d,j)=>'<span class="att-date" style="left:'+xpct(518+j*26.1)+';top:'+pct(369)+';width:'+xpct(26.1)+';height:'+pct(31)+'">'+(d?d.getDate():"")+'</span>').join("");
- const names=[],grades=[],marks=[];
+ // Encabezado: cada dato queda dentro de su renglón impreso.
+ fields.push(input('data-att-teacher',rec.teacher||school.educator||"",410,224,738,25,'att-meta'));
+ fields.push(input('data-att-schoolfield="community"',school.community||"",204,254,350,25,'att-meta'));
+ fields.push(input('data-att-schoolfield="municipality"',school.municipality||"",682,254,248,25,'att-meta'));
+ fields.push(input('data-att-schoolfield="cct"',school.cct||"",979,254,169,25,'att-meta'));
+ fields.push(input('data-att-schoolfield="name"',school.name||"",306,281,384,25,'att-meta'));
+ fields.push(input('data-att-schoolfield="program"',school.program||school.level||"",934,281,214,25,'att-meta'));
+ fields.push(text(school.cycle||"2026-2027",500,124,225,22,'att-cycle'));
+ // MES es una etiqueta impresa; el mes y año van en el encabezado ancho de los días.
+ fields.push(input('data-att-month',ATT_MONTHS[month].toUpperCase()+" "+year+(datePageIndex?" · CONT. "+(datePageIndex+1):""),582,332,592,42,'att-month-input'));
+ const dateCells=slots.map((d,j)=>d?text(d.getDate(),582+j*29.6,416,29.6,34,'att-date'): '').join("");
+ const numbers=[],names=[],grades=[],marks=[];
  for(let i=0;i<16;i++){
-  const ri=pageIndex*16+i,r=rec.rows[ri]||{studentId:"",name:"",grade:""},y=405+i*31.6;
-  names.push(overlay('data-att-name="'+ri+'"',r.name||"",104,y,338,31.6,'att-name-input'));
-  grades.push(overlay('data-att-grade="'+ri+'"',attendanceGrade(r.grade),444,y,70,31.6,'att-grade-input'));
+  const ri=pageIndex*16+i,r=rec.rows[ri]||{studentId:"",name:"",grade:""},y=454+i*35.7;
+  numbers.push(text(ri+1,72,y,44,35.7,'att-number'));
+  names.push(input('data-att-name="'+ri+'"',r.name||"",116,y,382,35.7,'att-name-input'));
+  grades.push(input('data-att-grade="'+ri+'"',attendanceGrade(r.grade),498,y,83,35.7,'att-grade-input'));
   slots.forEach((d,j)=>{
    if(!d)return;
    const key=(r.studentId||"row"+ri)+":"+dateValue(d),legacy=(r.studentId||"row"+ri)+":"+d.getDate(),mark=rec.marks?.[key]||rec.marks?.[legacy]||"";
    const label=({"●":"Asistencia","R":"Retardo","F":"Falta injustificada","J":"Falta justificada","/":"Incapacidad médica","CLG":"Colegiado de Aprendizaje EC","X":"Suspensión de labores"})[mark]||"Sin marca";
-   marks.push('<button type="button" class="att-overlay att-mark-button" data-att-mark="'+ri+'|'+dateValue(d)+'" title="'+label+'" aria-label="'+label+' alumno '+(ri+1)+' día '+d.getDate()+'" style="left:'+xpct(518+j*26.1)+';top:'+pct(y)+';width:'+xpct(26.1)+';height:'+pct(31.6)+'">'+esc(mark)+'</button>');
+   marks.push('<button type="button" class="att-field att-mark-button" data-att-mark="'+ri+'|'+dateValue(d)+'" title="'+label+'" aria-label="'+label+' alumno '+(ri+1)+' día '+d.getDate()+'" style="left:'+X(582+j*29.6)+';top:'+Y(y)+';width:'+X(29.6)+';height:'+Y(35.7)+'">'+esc(mark)+'</button>');
   });
  }
+ // Firmas: se conservan las cuatro líneas y rótulos impresos del formato.
  const signatures=[
-  overlay('data-att-sign="apec"',rec.signatures?.apec||"",65,990,300,34,'att-sign-input'),
-  overlay('data-att-sign="ec"',rec.signatures?.ec||"",414,990,300,34,'att-sign-input'),
-  overlay('data-att-sign="eca"',rec.signatures?.eca||"",72,1135,270,34,'att-sign-input'),
-  overlay('data-att-sign="ecar"',rec.signatures?.ecar||"",412,1135,300,34,'att-sign-input')
+  input('data-att-sign="apec"',rec.signatures?.apec||"",72,1114,340,27,'att-sign-input'),
+  input('data-att-sign="ec"',rec.signatures?.ec||"",466,1114,338,27,'att-sign-input'),
+  input('data-att-sign="eca"',rec.signatures?.eca||"",80,1280,305,27,'att-sign-input'),
+  input('data-att-sign="ecar"',rec.signatures?.ecar||"",464,1280,340,27,'att-sign-input')
  ].join("");
- const seal=overlay('data-att-schoolfield="seal"',school.seal||"",280,1237,290,70,'att-seal-input');
- return '<section class="att-paper" id="attendancePrint-'+datePageIndex+'-'+pageIndex+'">'+dateCells+fields.join("")+names.join("")+grades.join("")+marks.join("")+signatures+seal+'</section>';
+ // Campo editable para el sello en el espacio que el formato reserva a la comunidad/escuela.
+ const seal=input('data-att-schoolfield="seal"',school.seal||"",290,1395,355,64,'att-seal-input');
+ return '<section class="att-paper" id="attendancePrint-'+datePageIndex+'-'+pageIndex+'">'+fields.join("")+dateCells+numbers.join("")+names.join("")+grades.join("")+marks.join("")+signatures+seal+'</section>';
 }
 async function attendancePage(schools,students){
  let schoolId=state.attendanceSchool||state.school||schools[0]?.id||'',school=schools.find(x=>x.id===schoolId),month=state.attendanceMonth,year=Number(state.attendanceYear||2027);
