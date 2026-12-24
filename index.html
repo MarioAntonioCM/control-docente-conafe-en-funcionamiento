@@ -187,6 +187,7 @@ async function microregionsPage(){
 }
 async function refreshMicroregionNotifications(){
  try{
+  await (window.CECFirebaseReady||Promise.resolve(null));
   const cloud=window.CECFirebase;if(!cloud)return;
   const regions=await cloud.listRegions();let total=0;
   for(const region of regions){const rows=await cloud.listRequests(region.id);total+=rows.length;}
