@@ -310,7 +310,7 @@ function attendanceSheetHTML(rec,school,month,year,slots,pageIndex,datePageIndex
  const text=(value,x,y,w,h,cls="")=>'<span class="att-static '+cls+'" style="left:'+X(x)+';top:'+Y(y)+';width:'+X(w)+';height:'+Y(h)+'">'+esc(value||"")+'</span>';
  const fields=[];
  // Encabezado: cada dato queda dentro de su renglón impreso.
- fields.push(input('data-att-teacher',rec.teacher||school.educator||"",470,236,678,18,'att-meta att-teacher-input'));
+ fields.push(input('data-att-teacher',rec.teacher||school.educator||"",470,233,678,18,'att-meta att-teacher-input'));
  fields.push(input('data-att-schoolfield="community"',school.community||"",204,254,350,25,'att-meta'));
  fields.push(input('data-att-schoolfield="municipality"',school.municipality||"",682,254,248,25,'att-meta'));
  fields.push(input('data-att-schoolfield="cct"',school.cct||"",979,254,169,25,'att-meta'));
