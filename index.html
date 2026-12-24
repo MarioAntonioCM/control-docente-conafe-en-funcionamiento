@@ -288,17 +288,16 @@ const ATT_MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agos
 function attendanceKey(schoolId,year,month){return `attendance:${schoolId}:${year}-${String(month+1).padStart(2,'0')}`}
 function attendanceDatePages(year,month){
  const last=new Date(year,month+1,0).getDate();
- const mondayOffset=(new Date(year,month,1).getDay()+6)%7;
- const weekCount=Math.ceil((mondayOffset+last)/7);
- const weeks=Array.from({length:weekCount},()=>Array(5).fill(null));
+ const workdays=[];
  for(let day=1;day<=last;day++){
   const date=new Date(year,month,day),weekday=date.getDay();
-  if(weekday>=1&&weekday<=5)weeks[Math.floor((mondayOffset+day-1)/7)][weekday-1]=date;
+  // El 1 de enero es día festivo oficial: no ocupa una casilla de asistencia.
+  if(weekday>=1&&weekday<=5&&!(month===0&&day===1))workdays.push(date);
  }
  const pages=[];
- for(let start=0;start<weeks.length;start+=4){
+ for(let start=0;start<workdays.length;start+=20){
   const slots=Array(20).fill(null);
-  weeks.slice(start,start+4).forEach((week,weekIndex)=>week.forEach((date,dayIndex)=>{slots[weekIndex*5+dayIndex]=date;}));
+  workdays.slice(start,start+20).forEach((date,index)=>{slots[index]=date;});
   pages.push(slots);
  }
  return pages.length?pages:[Array(20).fill(null)];
