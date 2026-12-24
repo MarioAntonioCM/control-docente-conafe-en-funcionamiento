@@ -35,10 +35,11 @@
 .att-field,.att-static{position:absolute;box-sizing:border-box;min-width:0;margin:0;border:0;border-radius:0;padding:0 2px;background:transparent;color:#111;font:7px/1.1 Arial,sans-serif;z-index:2}
 .att-field:focus{outline:1px solid #287253;background:#ffffffd9;z-index:4}
 .att-meta{font-size:7px}
+.att-teacher-input{font:6px/1 Arial,sans-serif!important;padding:0 2px!important;transform:translateY(0)}
 .att-cycle{font-size:7px;text-align:center;color:#111}
 .att-month-input{text-align:center;font-size:9px;font-weight:700}
-.att-static{display:flex;align-items:center;justify-content:center;pointer-events:none}
-.att-date{font-size:6.5px;font-weight:700}
+.att-static{display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:Arial,sans-serif}
+.att-date{font:5px/1 Arial,sans-serif;font-weight:400}
 .att-number{font-size:6px}
 .att-name-input{text-align:left;font-size:7px}
 .att-grade-input{text-align:center;font-size:7px}
@@ -310,7 +311,7 @@ function attendanceSheetHTML(rec,school,month,year,slots,pageIndex,datePageIndex
  const text=(value,x,y,w,h,cls="")=>'<span class="att-static '+cls+'" style="left:'+X(x)+';top:'+Y(y)+';width:'+X(w)+';height:'+Y(h)+'">'+esc(value||"")+'</span>';
  const fields=[];
  // Encabezado: cada dato queda dentro de su renglón impreso.
- fields.push(input('data-att-teacher',rec.teacher||school.educator||"",410,244,738,18,'att-meta'));
+ fields.push(input('data-att-teacher',rec.teacher||school.educator||"",410,263,738,15,'att-meta att-teacher-input'));
  fields.push(input('data-att-schoolfield="community"',school.community||"",204,254,350,25,'att-meta'));
  fields.push(input('data-att-schoolfield="municipality"',school.municipality||"",682,254,248,25,'att-meta'));
  fields.push(input('data-att-schoolfield="cct"',school.cct||"",979,254,169,25,'att-meta'));
