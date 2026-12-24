@@ -351,9 +351,8 @@ function attendanceSheetHTML(rec,school,month,year,slots,pageIndex,datePageIndex
  fields.push(input('data-att-schoolfield="cct"',school.cct||"",979,254,169,25,'att-meta'));
  fields.push(input('data-att-schoolfield="name"',school.name||"",306,281,384,25,'att-meta'));
  fields.push(input('data-att-schoolfield="program"',school.program||school.level||"",934,281,214,25,'att-meta'));
- fields.push(text(school.cycle||"2026-2027",500,124,225,22,'att-cycle'));
  // MES es una etiqueta impresa; el mes y año van en el encabezado ancho de los días.
- fields.push(input('data-att-month',ATT_MONTHS[month].toUpperCase()+" "+year+(datePageIndex?" · CONT. "+(datePageIndex+1):""),582,332,592,42,'att-month-input'));
+ fields.push(input('data-att-month-label',ATT_MONTHS[month].toUpperCase()+" "+year+(datePageIndex?" · CONT. "+(datePageIndex+1):""),582,332,592,42,'att-month-input'));
  const dateCells=slots.map((d,j)=>d?text(d.getDate(),582+j*29.6,416,29.6,34,'att-date'): '').join("");
  const numbers=[],names=[],grades=[],marks=[];
  for(let i=0;i<16;i++){
