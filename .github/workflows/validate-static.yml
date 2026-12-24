@@ -1,0 +1,39 @@
+name: Validate static application scripts
+on:
+  push:
+    branches: [presentacion-integral-ec]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import os from 'node:os';
+          import path from 'node:path';
+          import { spawnSync } from 'node:child_process';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline scripts found');
+          let checked = 0;
+          for (const [, attrs, source] of scripts) {
+            if (!source.trim()) continue;
+            const file = path.join(os.tmpdir(), `cec-inline-${checked}.${/type=["']module["']/i.test(attrs) ? 'mjs' : 'js'}`);
+            fs.writeFileSync(file, source);
+            const result = spawnSync('node', ['--check', file], { encoding: 'utf8' });
+            if (result.status !== 0) {
+              process.stderr.write(result.stderr || result.stdout);
+              process.exit(result.status || 1);
+            }
+            checked++;
+          }
+          console.log(`Syntax OK: ${checked} inline script(s).`);
+          NODE

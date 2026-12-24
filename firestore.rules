@@ -1,19 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function isECA() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
     function isMember(regionId) {
-      return signedIn()
-        && exists(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid));
+      return signedIn() && exists(/databases/$(database)/documents/microregions/$(regionId)/members/$(request.auth.uid));
+    }
+    function isRegionOwner(regionId) {
+      return isECA()
+        && get(/databases/$(database)/documents/microregions/$(regionId)).data.ownerUid == request.auth.uid;
     }
 
-    // Datos privados de ECA: se conservan sus reglas existentes.
     match /users/{userId} {
-      allow read, create, update, delete: if signedIn()
-        && request.auth.uid == userId;
-
+      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
       match /{collectionName}/{recordId} {
         allow read, create, update, delete: if signedIn()
           && request.auth.uid == userId
@@ -24,55 +25,82 @@ service cloud.firestore {
       }
     }
 
-    // EC solo puede consultar microregiones a las que ya pertenece.
-    // La creación y administración corresponde a ECA mediante su flujo autorizado.
+    // Microrregiones creadas y administradas por una cuenta ECA.
     match /microregions/{regionId} {
-      allow get: if isMember(regionId);
-      allow list, create, update, delete: if false;
-
+      allow create: if isECA() && request.resource.data.ownerUid == request.auth.uid;
+      allow get: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isMember(regionId);
+      allow list: if false;
+      allow update, delete: if isECA() && resource.data.ownerUid == request.auth.uid;
       match /members/{memberUid} {
-        allow get: if (signedIn() && request.auth.uid == memberUid) || isMember(regionId);
-        allow list: if isMember(regionId);
-
-        // Un EC solo puede incorporarse con una invitación activa emitida por ECA.
-        allow create: if signedIn()
-          && request.auth.uid == memberUid
+        allow get: if (signedIn() && request.auth.uid == memberUid) || isRegionOwner(regionId) || isMember(regionId);
+        allow list: if isRegionOwner(regionId) || isMember(regionId);
+        allow create: if signedIn() && request.auth.uid == memberUid
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.role == 'miembro'
           && exists(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode))
           && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.regionId == regionId
           && get(/databases/$(database)/documents/microregionInvitations/$(request.resource.data.inviteCode)).data.active == true;
-
-        allow update: if signedIn()
-          && request.auth.uid == memberUid
+        allow update: if signedIn() && request.auth.uid == memberUid
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.role == resource.data.role
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
-
-        allow delete: if false;
+        allow delete: if isRegionOwner(regionId);
+      }
+      match /requests/{requestId} {
+        allow create: if isRegionOwner(regionId)
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.regionId == regionId;
+        allow get, list: if isRegionOwner(regionId)
+          || (isMember(regionId) && (resource.data.recipientUid == request.auth.uid || resource.data.recipientUid == 'all'));
+        allow update, delete: if isRegionOwner(regionId);
+        match /responses/{responseId} {
+          allow create: if isMember(regionId)
+            && request.resource.data.ecUid == request.auth.uid
+            && responseId == request.auth.uid;
+          allow get, list: if isRegionOwner(regionId)
+            || (isMember(regionId) && responseId == request.auth.uid);
+          allow update, delete: if false;
+        }
       }
     }
 
-    // El EC puede leer un código recibido para validar su invitación.
-    // No puede emitir, modificar ni revocar invitaciones.
     match /microregionInvitations/{code} {
       allow get: if signedIn();
-      allow list, create, update, delete: if false;
+      allow list: if false;
+      allow create: if isECA() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.active == true;
+      allow update, delete: if isECA() && resource.data.ownerUid == request.auth.uid;
     }
-
-    // Cada EC consulta únicamente su propia relación de pertenencia.
     match /userMicroregions/{userId}/regions/{regionId} {
       allow get, list: if signedIn() && request.auth.uid == userId;
-      allow create: if signedIn()
-        && request.auth.uid == userId
-        && isMember(regionId)
-        && request.resource.data.regionId == regionId
-        && request.resource.data.role == 'miembro';
+      allow create: if signedIn() && request.auth.uid == userId && isMember(regionId)
+        && request.resource.data.regionId == regionId && request.resource.data.role == 'miembro';
       allow update, delete: if false;
     }
 
-    match /{document=**} {
-      allow read, write: if false;
+    // Espacios de colaboración exclusivos de cuentas ECA autenticadas con Google.
+    match /ecaCommunityPosts/{postId} {
+      allow read: if isECA();
+      allow create: if isECA() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isECA() && resource.data.authorUid == request.auth.uid;
     }
+    match /ecaSharedResources/{resourceId} {
+      allow read: if isECA();
+      allow create: if isECA() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isECA() && resource.data.authorUid == request.auth.uid;
+    }
+
+    match /ecaWorkGroups/{groupId} {
+      allow read: if isECA();
+      allow create: if isECA() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isECA() && resource.data.ownerUid == request.auth.uid;
+      match /messages/{messageId} {
+        allow read: if isECA();
+        allow create: if isECA() && request.resource.data.authorUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
   }
 }
