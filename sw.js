@@ -1,5 +1,5 @@
 /* Control Educativo Comunitario v3.3 — caché completa para uso sin conexión */
-const CACHE = 'control-educativo-comunitario-v3-16';
+const CACHE = 'control-educativo-comunitario-v3-17';
 const CACHE_PREFIXES = ['control-docente-', 'control-educativo-comunitario-'];
 const SHELL_FILES = [
   './', './index.html', './manifest.webmanifest',
